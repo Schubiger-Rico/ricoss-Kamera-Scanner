@@ -27,10 +27,10 @@ button{color:var(--ac)}
 :root{--bg:#0e0e11;--panel:#1a1a1f;--line:#2b2b32;--tx:#f4f4f6;--mut:#8e8e98;--ac:#ff3b42}
 body{background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
 header b,header .ttl{font-family:inherit;text-transform:none;letter-spacing:0}
-button{color:var(--tx)!important;background:#1a1a1f!important;border:1px solid var(--line)!important;box-shadow:none;border-radius:14px!important;font-weight:600}
-button.on,#scanner button.on{color:var(--ac)!important;border:2px solid var(--ac)!important;background:#2a1215!important}
+button{color:var(--tx)!important;background:#ff3b4222!important;border:1px solid #ff3b4255!important;box-shadow:none;border-radius:14px!important;font-weight:600}
+button.on,#scanner button.on{color:var(--ac)!important;border:2px solid var(--ac)!important;background:#ff3b4238!important}
 button.pri,button.big.pri{background:linear-gradient(180deg,#f0343a,#d3141b)!important;color:#fff!important;border:none!important;box-shadow:0 6px 16px #e0181f44}
-.dk{background:rgba(26,26,31,.96)!important;border:1px solid var(--line)!important;box-shadow:0 4px 14px #0008;border-radius:18px!important}
+.dk{background:#2a1418!important;border:1px solid #ff3b4255!important;box-shadow:0 4px 14px #0008;border-radius:18px!important}
 .dk small{color:var(--mut)!important}.dk b{color:var(--tx)!important}
 #tScan,#tScan.on{background:linear-gradient(160deg,#f0343a,#c40f18)!important;border:none!important;color:#fff!important;border-radius:26px!important;box-shadow:0 14px 32px #e0181f40;height:170px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 #tScan b,#tScan.on b{color:#fff!important;font-size:22px;letter-spacing:.2px}
@@ -149,7 +149,7 @@ a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;borde
 .grid{padding-bottom:130px!important}
 #dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:24px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0e0e11 55%);z-index:5;pointer-events:none}
 .dk{pointer-events:auto;background:rgba(26,26,31,.96);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 12px;min-width:96px;text-align:left}
-.dk{border:1px solid var(--line)!important;background:rgba(26,26,31,.96)!important}.dk b{color:var(--tx)}
+.dk{border:1px solid #ff3b4255!important;background:#2a1418!important}.dk b{color:var(--tx)}
 .dk small{display:block;color:#8e8e98;font-size:9px;letter-spacing:.08em}
 .dk b{font-size:14px;font-weight:600}
 #sheet{position:fixed;inset:0;z-index:40;background:#000a;display:none;align-items:flex-end}
@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v8</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v9</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
