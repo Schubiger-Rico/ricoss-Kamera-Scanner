@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v7</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v8</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -202,6 +202,7 @@ const defaults=()=>({ev:0,iso:2,tm:-7,dof:0,contrast:0,sat:0,warm:0,vig:0,quarte
 let st=defaults(),img=null,tab='Licht',curId=null,curTag='',curMotiv='',filt='Alle';
 let preset={ev:0,contrast:0,sat:0,iso:2,tm:-7,dof:0};try{Object.assign(preset,JSON.parse(localStorage.getItem('ks:fc-preset')||'{}'))}catch(e){}
 const ls=(k,d)=>{try{return localStorage.getItem('ks:'+k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('ks:'+k,v)}catch(e){}};
+try{if(localStorage.getItem('ks:fc-contactn')===null){localStorage.setItem('ks:fc-contacts',JSON.stringify([{n:'In WhatsApp wählen',p:''}]));localStorage.setItem('ks:fc-contactn','In WhatsApp wählen')}}catch(e){}
 let type='scan',mode=ls('fc-mode','auto'),lastL=.45,curL=.45;
 const TYPES=[['photo','Foto'],['video','Video'],['hdr','HDR']];
 const MODES=[['auto','AUTO · Motiv'],['P','P · Programm'],['S','S · Zeit-Vorrang'],['A','A · Tiefenschärfe'],['manual','M · Manuell'],['U1','U1 · Eigene 1'],['U2','U2 · Eigene 2'],['U3','U3 · Eigene 3'],['Sport','Sport'],['Landschaft','Landschaft'],['Nacht','Nacht'],['Porträt','Porträt'],['Essen','Essen'],['Makro','Makro']];
@@ -583,15 +584,15 @@ async function makePDF(jpegBlob,w,h){
 /* ---------- Kontakt (WhatsApp-Info) ---------- */
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function waNum(p){p=String(p).replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('0'))p='41'+p.slice(1);return p}
-function contacts(){try{return JSON.parse(ls('fc-contacts','[]'))}catch(e){return[]}}
+function contacts(){let l=[];try{l=JSON.parse(ls('fc-contacts','[]'))}catch(e){}if(!l.some(c=>c.n==='In WhatsApp wählen'))l.unshift({n:'In WhatsApp wählen',p:''});return l}
 function curContact(){const n=ls('fc-contactn','');return contacts().find(c=>c.n===n)||null}
 try{localStorage.removeItem('ks:fc-wlkey');localStorage.removeItem('ks:fc-wldom')}catch(e){}
 async function pickContact(){
   const list=contacts();
-  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
+  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[...list.map(c=>[c.n,c.n]),...(list.some(c=>c.p)?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
   if(v===null)return;
-  if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.map(c=>[c.n,c.n]),list[0].n);if(d===null)return;
-    if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','');toast('Kontakt gelöscht')}
+  if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.filter(c=>c.p).map(c=>[c.n,c.n]),(list.find(c=>c.p)||list[0]).n);if(d===null)return;
+    if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','In WhatsApp wählen');toast('Kontakt gelöscht')}
   else if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
   else if(v==='__new'){
     const n=(await askText('Name des Kontakts')||'').trim();if(!n)return;
