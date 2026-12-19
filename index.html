@@ -685,6 +685,9 @@ async function scanOcr(){
 function todayJMT(t){const d=new Date(t);return String(d.getFullYear()%100).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
 
 function smallGray(c,W){const k=Math.min(1,W/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k)),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,w,h);return{t,w,h,d:x.getImageData(0,0,w,h).data}}
+
+function rot180(o){const f=document.createElement('canvas');f.width=o.width;f.height=o.height;const y=f.getContext('2d');y.translate(f.width,f.height);y.rotate(Math.PI);y.drawImage(o,0,0);return f}
+function fixUpright(c){return textVertical(c)?rot90(c):c}
 function textVertical(c){
   const{w,h,d}=smallGray(c,500),g=new Float32Array(w*h);for(let i=0,p=0;p<w*h;i+=4,p++)g[p]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
   const R=Math.max(6,(Math.min(w,h)/12)|0),rows=new Float32Array(h),cols=new Float32Array(w);
@@ -733,12 +736,13 @@ function scanUI(){
     const r=row();
     r.appendChild(btn('Neu erkennen',()=>{const d=detectQuad(sc.img);sc.quad=d.q.map(p=>({x:p.x*sc.k,y:p.y*sc.k}));sc.found=d.found;scanUI()}));
     r.appendChild(btn('Ganzes Bild',()=>{sc.quad=[{x:0,y:0},{x:sc.cw,y:0},{x:sc.cw,y:sc.ch},{x:0,y:sc.ch}];scanUI()}));
-    r.appendChild(btn('Zuschneiden ✓',()=>{sc.flatRaw=warpQuad(sc.img,sc.quad,sc.k);if(textVertical(sc.flatRaw))sc.flatRaw=rot90(sc.flatRaw);sc.step='enhance';scanUI();autoFlip()},'pri'));
+    r.appendChild(btn('Zuschneiden ✓',()=>{sc.flatRaw=warpQuad(sc.img,sc.quad,sc.k);sc.flatRaw=fixUpright(sc.flatRaw);sc.step='enhance';scanUI();autoFlip()},'pri'));
     pn.appendChild(r);
   }else if(sc.step==='enhance'){
     sc.flat=enhanceScan(sc.flatRaw,sc.filter);const cv=$('scCv');cv.width=sc.flat.width;cv.height=sc.flat.height;cv.getContext('2d').drawImage(sc.flat,0,0);drawOverlay();
     const r1=row();[['color','Farbe'],['gray','Grau'],['bw','S/W']].forEach(([k,l])=>r1.appendChild(btn(l,()=>{sc.filter=k;scanUI()},sc.filter===k?'on':'')));pn.appendChild(r1);
     const r2=row();r2.appendChild(btn('Drehen ↻',()=>{sc.flatRaw=rot90(sc.flatRaw);scanUI()}));
+    r2.appendChild(btn('Kopfüber ⟳',()=>{sc.flatRaw=rot180(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Ecken ändern',()=>{sc.step='crop';const cv2=$('scCv');cv2.width=sc.cw;cv2.height=sc.ch;scanUI()}));
     r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';scanUI()}},'pri'));pn.appendChild(r2);
   }else{
