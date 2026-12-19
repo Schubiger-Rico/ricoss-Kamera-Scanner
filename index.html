@@ -172,7 +172,7 @@ let st=defaults(),img=null,tab='Licht',curId=null,curTag='',curMotiv='',filt='Al
 let preset={ev:0,contrast:0,sat:0,iso:2,tm:-7,dof:0};try{Object.assign(preset,JSON.parse(localStorage.getItem('fc-preset')||'{}'))}catch(e){}
 const ls=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let type=ls('fc-type','photo'),mode=ls('fc-mode','auto'),lastL=.45,curL=.45;
-const TYPES=[['photo','Foto'],['scan','Scanner'],['video','Video'],['hdr','HDR']];
+const TYPES=[['photo','Foto'],['video','Video'],['hdr','HDR']];
 const MODES=[['auto','AUTO · Motiv'],['P','P · Programm'],['S','S · Zeit-Vorrang'],['A','A · Tiefenschärfe'],['manual','M · Manuell'],['U1','U1 · Eigene 1'],['U2','U2 · Eigene 2'],['U3','U3 · Eigene 3'],['Sport','Sport'],['Landschaft','Landschaft'],['Nacht','Nacht'],['Porträt','Porträt'],['Essen','Essen'],['Makro','Makro']];
 const PRESETS={Sport:{contrast:15,sat:10},Landschaft:{contrast:10,sat:20},Nacht:{ev:.6,contrast:10,sat:-5},'Porträt':{warm:8,sat:-5,vig:15},Essen:{warm:10,sat:25,contrast:8},Makro:{contrast:12,sat:15,vig:10},Sonnenuntergang:{warm:18,sat:20},Dokument:{contrast:35,sat:-60}};
 
@@ -420,7 +420,7 @@ function pickWheel(title,items,cur){return new Promise(res=>{
   box.innerHTML='<h3></h3><div class="drum"><div class="scr"></div><div class="sel"></div></div><div class="actions" style="padding:12px 0 0"><button class="big" id="shNo">Abbrechen</button><button class="big pri" id="shOk">Fertig</button></div>';
   box.querySelector('h3').textContent=title;
   const scr=box.querySelector('.scr');
-  items.forEach(it=>{const d=document.createElement('div');d.className='it';d.textContent=it[1];scr.appendChild(d)});
+  items.forEach((it,n)=>{const d=document.createElement('div');d.className='it';d.textContent=it[1];d.onclick=()=>scr.scrollTo({top:n*44,behavior:'smooth'});scr.appendChild(d)});
   const els=[...scr.children];let idx=Math.max(0,items.findIndex(i=>i[0]===cur));
   const upd=()=>{const c=scr.scrollTop+scr.clientHeight/2;let best=0,bd=1e9;
     els.forEach((e,i)=>{const m=e.offsetTop+22,d=Math.abs(m-c);if(d<bd){bd=d;best=i}const k=Math.min(1,d/110);e.style.opacity=1-k*.75;e.style.transform='perspective(300px) rotateX('+(k*38*Math.sign(m-c))+'deg) scale('+(1-k*.15)+')'});idx=best};
@@ -455,7 +455,7 @@ function updateDock(){
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
 function renderActions(){
-  const t=type;$('btnShoot').hidden=true;$('btnShoot').textContent=t==='scan'?'Dokument scannen':'Foto aufnehmen';$('tFoto').classList.toggle('on',started&&t!=='scan');$('tScan').classList.toggle('on',started&&t==='scan');$('dock').hidden=!started;$('btnVid').hidden=t!=='video';$('btnHdr').hidden=t!=='hdr';$('btnPick').hidden=t==='hdr';
+  const t=type;$('btnShoot').hidden=true;$('btnShoot').textContent=t==='scan'?'Dokument scannen':'Foto aufnehmen';$('tFoto').classList.toggle('on',started&&t==='photo');$('tScan').classList.toggle('on',started&&t==='scan');$('dock').hidden=!started;$('btnVid').hidden=t!=='video';$('btnHdr').hidden=t!=='hdr';$('btnPick').hidden=t==='hdr';
   $('btnPick').hidden=(t==='photo'||t==='scan');$('btnPick').textContent=t==='video'?'Videos wählen (mehrere)':t==='scan'?'Aus Fotos scannen':'Aus Fotos wählen (mehrere)';
   $('inPick').accept=t==='video'?'video/*':'image/*,video/*';
   document.querySelectorAll('[data-row]').forEach(r=>{r.hidden=![...r.querySelectorAll('button')].some(b=>!b.hidden)});
