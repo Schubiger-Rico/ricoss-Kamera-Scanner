@@ -18,6 +18,8 @@ button.big{padding:16px;font-size:16px;flex:1}
 button.pri{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://*.webling.ch; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -151,7 +153,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v15 · Einstellungen</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v16 · Prüfung</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -479,11 +481,7 @@ function renderActions(){
 }
 async function pickAlbum(){
   const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a]),['__new','＋ Neues Album …']],album);if(v===null)return;
-  if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.map(c=>[c.n,c.n]),list[0].n);if(d===null)return;
-    if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','');toast('Kontakt gelöscht')}
-  else if(v==='__wl'){await weblingPick();return}
-  else if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
-  else if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
+  if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
   sv('fc-album',album);updateDock();drawGallery();
 }
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
@@ -596,7 +594,11 @@ async function pickContact(){
   const list=contacts();
   const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],['__wl','Aus Webling suchen …'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
   if(v===null)return;
-  if(v==='__new'){
+  if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.map(c=>[c.n,c.n]),list[0].n);if(d===null)return;
+    if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','');toast('Kontakt gelöscht')}
+  else if(v==='__wl'){await weblingPick();return}
+  else if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
+  else if(v==='__new'){
     const n=(await askText('Name des Kontakts')||'').trim();if(!n)return;
     let num=((await askText('Handynummer mit Landesvorwahl, z.B. 41791234567'))||'').replace(/\D/g,'').replace(/^00/,'');num=waNum(num);
     if(num.length<7){toast('Nummer ungültig');return}
@@ -819,7 +821,7 @@ function scanUI(){
   if(sc.pages.length){const th=document.createElement('div');th.id='scThumbs';sc.pages.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img');im.src=p.c.toDataURL('image/jpeg',.5);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{sc.pages.splice(i,1);scanUI()};d.appendChild(im);d.appendChild(x);th.appendChild(d)});pn.appendChild(th)}
 }
 async function scanName(alb,t){
-  const base=(sc.nameDate||todayJMT(t))+(sc.nameAmt?'-'+sc.nameAmt:'');
+  const cl=v=>String(v||'').replace(/[^0-9.\-]/g,'').slice(0,20);const base=(cl(sc.nameDate)||todayJMT(t))+(cl(sc.nameAmt)?'-'+cl(sc.nameAmt):'');
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
   if(sc.step==='after'&&sc.ocr&&sc.ocr.state==='run'){toast('Betrag wird noch gelesen …');for(let k=0;k<120&&sc.ocr&&sc.ocr.state==='run';k++)await new Promise(r=>setTimeout(r,250))}

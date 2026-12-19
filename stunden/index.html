@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8">
+<html lang="de"><head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stundenerfassung Burger</title>
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -61,7 +63,7 @@ function draw(){
   const c=document.createElement('div');c.className='card';
   g[m].forEach(i=>{const r=document.createElement('div');r.className='it';
    const dd=i.date.slice(8)+'.'+i.date.slice(5,7)+'.';
-   r.innerHTML='<div>'+dd+' · '+i.from+'–'+i.to+(i.pause?' (Pause '+i.pause+')':'')+'<small></small></div><div style="text-align:right"><b>'+hm(i.min)+'</b><br><button style="padding:2px 8px;font-size:12px;margin-top:4px">Löschen</button></div>';
+   const E=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');r.innerHTML='<div>'+E(dd)+' · '+E(i.from)+'–'+E(i.to)+(i.pause?' (Pause '+E(i.pause)+')':'')+'<small></small></div><div style="text-align:right"><b>'+hm(i.min)+'</b><br><button style="padding:2px 8px;font-size:12px;margin-top:4px">Löschen</button></div>';
    r.querySelector('small').textContent=i.note||'';
    r.querySelector('button').onclick=()=>{if(confirm('Eintrag löschen?')){items=items.filter(x=>x.id!==i.id);save();draw()}};
    c.appendChild(r)});L.appendChild(c)});
