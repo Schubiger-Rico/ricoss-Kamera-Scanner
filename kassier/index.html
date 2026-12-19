@@ -155,7 +155,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">Kassier v1</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">Kassier v2</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -608,7 +608,7 @@ function dlItem(p){try{const b=p.kind==='scan'?p.pdf:p.blob,u=URL.createObjectUR
 $('vShare').onclick=()=>{if(curItem)shareItem(curItem)};
 
 /* ---------- Scanner ---------- */
-let sc={ocr:null,img:null,quad:null,cw:0,ch:0,k:1,pages:[],filter:'gray',step:'crop',flat:null,queue:[]};
+let sc={ocr:null,img:null,quad:null,cw:0,ch:0,k:1,pages:[],filter:'color',step:'crop',flat:null,queue:[]};
 function detectQuad(im){
   const S=Math.min(1,360/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(8,Math.round(im.naturalWidth*S)),h=Math.max(8,Math.round(im.naturalHeight*S));
   const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
@@ -774,7 +774,7 @@ function scanUI(){
     pn.appendChild(r);
   }else if(sc.step==='enhance'){
     sc.flat=enhanceScan(sc.flatRaw,sc.filter);const cv=$('scCv');cv.width=sc.flat.width;cv.height=sc.flat.height;cv.getContext('2d').drawImage(sc.flat,0,0);drawOverlay();
-    const r1=row();[['color','Farbe'],['gray','Grau'],['bw','S/W']].forEach(([k,l])=>r1.appendChild(btn(l,()=>{sc.filter=k;scanUI()},sc.filter===k?'on':'')));pn.appendChild(r1);
+    sc.filter='color';
     const r2=row();r2.appendChild(btn('Drehen ↻',()=>{sc.flatRaw=rot90(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Kopfüber ⟳',()=>{sc.flatRaw=rot180(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Ecken ändern',()=>{sc.step='crop';const cv2=$('scCv');cv2.width=sc.cw;cv2.height=sc.ch;scanUI()}));
