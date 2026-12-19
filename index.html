@@ -771,7 +771,8 @@ async function scanName(alb,t){
   const base=(sc.nameDate||todayJMT(t))+' Ausgaben'+(sc.nameAmt?' -'+sc.nameAmt:'');
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
-  {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()&&!sc.warned){sc.warned=true;toast('Betrag fehlt: eintragen oder nochmal auf PDF sichern tippen');am.focus();return}sc.warned=false}
+  if(sc.step==='after'&&sc.ocr&&sc.ocr.state==='run'){toast('Betrag wird noch gelesen …');for(let k=0;k<120&&sc.ocr&&sc.ocr.state==='run';k++)await new Promise(r=>setTimeout(r,250))}
+  {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()&&!sc.warned){sc.warned=true;am.style.borderColor='#d0302f';am.placeholder='Betrag eintragen!';am.focus();toast('Betrag fehlt. Eintragen oder noch einmal auf «PDF sichern» tippen, dann ohne Betrag.');return}sc.warned=false}
   if(sc.step==='enhance'&&sc.flat)sc.pages.push({c:sc.flat});
   if(!sc.pages.length){toast('Noch keine Seite');return}
   toast('PDF wird erstellt …');await new Promise(r=>setTimeout(r,40));
