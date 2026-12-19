@@ -64,6 +64,7 @@ h1{font-size:20px;margin:0 0 10px}
 <section class="preset"><div class="col" id="hrd"></div><div class="ptxt">Räder drehen<br><small>Voreinstellung für jedes neue Foto. Wert antippen = zurücksetzen.</small></div><div class="row3" id="hwh"></div></section>
 <div class="filters" id="filters"></div>
 <div class="note">HDR: 3 Fotos vom selben Motiv machen (dunkel, normal, hell), ruhig halten, dann hier zusammenfügen. Selfie und Makro werden aus den Foto-Daten automatisch erkannt. Bilder bleiben im Album dieser Seite. In die Fotos-App: Bild öffnen, gedrückt halten, «Zu Fotos hinzufügen».</div>
+<div id="selBar" class="row2" hidden><button id="selTgl">Auswählen</button><button id="selAll" hidden>Alle</button><button id="selDel" hidden class="danger">Löschen</button></div>
 <div id="gallery" class="grid"></div>
 <div id="empty" class="empty" hidden>Noch keine Fotos in diesem Album.</div>
 
@@ -102,7 +103,7 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 #albums,#newAlb{display:none!important}
 #eFmt{display:none}
 .tiles{display:flex;gap:10px;padding:4px 14px 10px}
-.cell{position:relative}.delx{position:absolute;top:6px;right:6px;padding:2px 9px!important;min-width:30px;border-radius:999px!important;background:#000a!important;color:#fff;border:1px solid #fff4!important;font-size:14px;line-height:22px}.delx.arm{background:#d0302f!important;border-color:#d0302f!important;font-weight:700}
+.row2{display:flex;gap:8px;padding:6px 14px}.row2 button{padding:7px 14px;font-size:14px}button.danger{color:#fff!important;background:#d0302f!important;border-color:#d0302f!important}.cell.sel img,.cell.sel video{outline:3px solid var(--ac);outline-offset:-3px;opacity:.75}.chk{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#000a;color:#04210a;font-weight:800;text-align:center;line-height:20px;font-size:15px}.cell.sel .chk{background:var(--ac);border-color:var(--ac)}.cell{position:relative}.delx{position:absolute;top:6px;right:6px;padding:2px 9px!important;min-width:30px;border-radius:999px!important;background:#000a!important;color:#fff;border:1px solid #fff4!important;font-size:14px;line-height:22px}.delx.arm{background:#d0302f!important;border-color:#d0302f!important;font-weight:700}
 .tile{flex:1;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
 .tile b{display:block;font-size:18px}.tile small{color:var(--mut)}
 .tile{border:1.5px solid #74e84888!important;color:var(--ac);background:#74e84812!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#04210a;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#04210a}
@@ -207,7 +208,7 @@ let bf=false;
 async function backfill(){if(bf)return;bf=true;let ch=false;
   for(const p of await dbAll()){if(p.motiv===undefined){p.motiv=await motivOf(p.blob,p.kind);await dbPut(p);ch=true}}
   bf=false;if(ch)drawGallery()}
-let urls=[],curItem=null,started=false;
+let urls=[],curItem=null,started=false;let selMode=false;const selSet=new Set();let delArm=0;
 const FILTERS=['Alle','Foto','Video','HDR','Selfie','Makro','Landschaft','Sport','Nacht','Sonnenuntergang','Dokument','Essen','Tier','Person'];
 const MOTIVS=['','Sport','Landschaft','Nacht','Sonnenuntergang','Dokument','Essen','Tier','Person'];
 const normM=m=>m==='Himmel'||m==='Natur'?'Landschaft':m;
@@ -216,18 +217,25 @@ async function drawGallery(){
   urls.forEach(URL.revokeObjectURL);urls=[];
   const all=(await dbAll()).filter(p=>p.album===album).filter(p=>filt==='Alle'||(filt==='Foto'&&p.kind!=='video')||(filt==='Video'&&p.kind==='video')||p.tag===filt||normM(p.motiv)===filt).sort((a,b)=>b.date-a.date);
   const g=$('gallery');g.innerHTML='';$('empty').hidden=all.length>0;
+  $('selBar').hidden=!all.length;$('selTgl').textContent=selMode?'Fertig':'Auswählen';$('selAll').hidden=!selMode;$('selDel').hidden=!selMode;$('selDel').textContent=delArm?'Wirklich '+selSet.size+' löschen?':'Löschen'+(selSet.size?' ('+selSet.size+')':'');window.__all=all;
   all.forEach(p=>{
     const u=URL.createObjectURL(p.blob);urls.push(u);const cell=document.createElement('div');cell.className='cell';
     let m;if(p.kind==='video'){m=document.createElement('video');m.src=u+'#t=0.1';m.preload='metadata';m.muted=true;m.playsInline=true}else{m=document.createElement('img');m.src=u;m.alt='Foto'}
-    m.onclick=()=>openViewer(p);cell.appendChild(m);
+    m.onclick=()=>{if(selMode){selSet.has(p.id)?selSet.delete(p.id):selSet.add(p.id);drawGallery()}else openViewer(p)};cell.appendChild(m);
+    if(selMode&&selSet.has(p.id))cell.classList.add('sel');if(selMode){const c=document.createElement('span');c.className='chk';c.textContent=selSet.has(p.id)?'✓':'';cell.appendChild(c)}
     if(p.name)m.title=p.name;
     {const bd=document.createElement('span');bd.className='badge';bd.textContent=(p.name?p.name.slice(-3)+' ':'')+[p.kind==='video'?'Video':'',p.tag,p.motiv,p.pdf?'PDF':''].filter(Boolean).join(' · ');cell.appendChild(bd)}
-    {const x=document.createElement('button');x.className='delx';x.textContent='✕';x.setAttribute('aria-label','Löschen');let armed=0;
+    if(!selMode){const x=document.createElement('button');x.className='delx';x.textContent='✕';x.setAttribute('aria-label','Löschen');let armed=0;
      x.onclick=async e=>{e.stopPropagation();if(!armed){armed=1;x.textContent='Löschen?';x.classList.add('arm');setTimeout(()=>{armed=0;x.textContent='✕';x.classList.remove('arm')},3000);return}
        await dbDel(p.id);toast('Gelöscht');drawGallery()};cell.appendChild(x)}
     g.appendChild(cell)});
   backfill();
 }
+$('selTgl').onclick=()=>{selMode=!selMode;selSet.clear();delArm=0;drawGallery()};
+$('selAll').onclick=()=>{const all=window.__all||[];if(selSet.size===all.length)selSet.clear();else all.forEach(p=>selSet.add(p.id));delArm=0;drawGallery()};
+$('selDel').onclick=async()=>{if(!selSet.size){toast('Nichts ausgewählt');return}
+  if(!delArm){delArm=1;drawGallery();setTimeout(()=>{if(delArm){delArm=0;drawGallery()}},4000);return}
+  const n=selSet.size;for(const id of [...selSet])await dbDel(id);selSet.clear();delArm=0;selMode=false;toast(n+' gelöscht');drawGallery()};
 let vUrl=null,vPdfUrl=null;
 function openViewer(p){
   curItem=p;curId=p.id;$('vName').textContent=(p.name||'')+extOf(p)+(p.pdf?'  (+ .pdf)':'');if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(p.blob);
