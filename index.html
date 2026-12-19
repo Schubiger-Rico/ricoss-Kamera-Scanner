@@ -150,7 +150,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v13 · WhatsApp nach Sichern</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v14 · Menü per Knopf</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -829,8 +829,8 @@ async function scanSave(){
   const pdf=built.pdf,t=Date.now(),alb=album;
   const o={id:t+'-'+Math.random().toString(36).slice(2,6),album:alb,blob:thumb,pdf,date:t,kind:'scan',tag:'Scan',motiv:'Dokument',pages:pgs.length,folder:fol,name:await scanName(alb,t)};
   await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.pdfCache=null;$('scanner').classList.remove('show');
-  if(dest==='share')shareItem(o,true);else if(dest==='file')dlItem(o);
-  drawGallery();toast('PDF gesichert in «'+alb+'»');afterSave(o);
+  
+  drawGallery();toast(dest==='share'?'Gesichert. Jetzt unten auf «In pCloud sichern» tippen':'PDF gesichert in «'+alb+'»');afterSave(o);
 }
 async function buildScanPdf(){
   const key=sc.pages.map(p=>p.c);
