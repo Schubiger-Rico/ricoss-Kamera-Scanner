@@ -455,7 +455,7 @@ function updateDock(){
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
 function renderActions(){
-  const t=type;$('btnShoot').hidden=!(t==='photo'||t==='scan');$('btnShoot').textContent=t==='scan'?'Dokument scannen':'Foto aufnehmen';$('tFoto').classList.toggle('on',t!=='scan');$('tScan').classList.toggle('on',t==='scan');$('btnVid').hidden=t!=='video';$('btnHdr').hidden=t!=='hdr';$('btnPick').hidden=t==='hdr';
+  const t=type;$('btnShoot').hidden=true;$('btnShoot').textContent=t==='scan'?'Dokument scannen':'Foto aufnehmen';$('tFoto').classList.toggle('on',t!=='scan');$('tScan').classList.toggle('on',t==='scan');$('btnVid').hidden=t!=='video';$('btnHdr').hidden=t!=='hdr';$('btnPick').hidden=t==='hdr';
   $('btnPick').hidden=(t==='photo'||t==='scan');$('btnPick').textContent=t==='video'?'Videos wählen (mehrere)':t==='scan'?'Aus Fotos scannen':'Aus Fotos wählen (mehrere)';
   $('inPick').accept=t==='video'?'video/*':'image/*,video/*';
   document.querySelectorAll('[data-row]').forEach(r=>{r.hidden=![...r.querySelectorAll('button')].some(b=>!b.hidden)});
@@ -466,8 +466,8 @@ async function pickAlbum(){
   sv('fc-album',album);updateDock();drawGallery();
 }
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
-$('tFoto').onclick=()=>{type='photo';sv('fc-type',type);updateDock();renderActions()};
-$('tScan').onclick=()=>{type='scan';sv('fc-type',type);updateDock();renderActions()};
+$('tFoto').onclick=()=>{type='photo';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
+$('tScan').onclick=()=>{type='scan';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
 async function pickMode(){const v=await pickWheel('Modus',MODES,mode);if(v){mode=v;sv('fc-mode',v);updateDock();if($('editor').classList.contains('show'))applyMode()}}
 $('dkCon').onclick=pickContact;$('dkAlb').onclick=pickAlbum;$('dkTyp').onclick=pickType;$('dkMod').onclick=pickMode;$('eMode').onclick=pickMode;
 function buildEditorWheels(){
