@@ -655,10 +655,18 @@ function enhanceScan(src,mode){
     for(let y=0;y<H;y++){const y0=Math.max(0,y-r),y1=Math.min(H,y+r+1);
       for(let xx=0;xx<W;xx++){const x0=Math.max(0,xx-r),x1=Math.min(W,xx+r+1),area=(x1-x0)*(y1-y0),m=(I[y1*IW+x1]-I[y0*IW+x1]-I[y1*IW+x0]+I[y0*IW+x0])/area,v=g[y*W+xx]>m*.68?255:0,i=(y*W+xx)*4;p[i]=p[i+1]=p[i+2]=v}}
   }else{
-    const hist=new Array(256).fill(0);for(let k=0;k<N;k++)hist[g[k]|0]++;
-    let acc=0,lo=0,hi=255;for(let t=0;t<256;t++){acc+=hist[t];if(acc>=N*.01){lo=t;break}}acc=0;for(let t=0;t<256;t++){acc+=hist[t];if(acc>=N*.85){hi=t;break}}
-    const gain=255/Math.max(30,hi-lo);
-    for(let i=0,k=0;k<N;i+=4,k++){if(mode==='gray'){const v=(g[k]-lo)*gain;p[i]=p[i+1]=p[i+2]=v}else{p[i]=(p[i]-lo)*gain;p[i+1]=(p[i+1]-lo)*gain;p[i+2]=(p[i+2]-lo)*gain}}
+    // Beleuchtung ausgleichen: Hintergrund schätzen (Maximum-Filter + Weichzeichnen) und herausrechnen
+    const f=8,sw=Math.max(2,Math.ceil(W/f)),sh=Math.max(2,Math.ceil(H/f)),sg=new Float32Array(sw*sh);
+    for(let y=0;y<sh;y++)for(let xx=0;xx<sw;xx++){let m=0;const y1=Math.min(H,(y+1)*f),x1=Math.min(W,(xx+1)*f);for(let yy=y*f;yy<y1;yy+=2)for(let x2=xx*f;x2<x1;x2+=2){const v=g[yy*W+x2];if(v>m)m=v}sg[y*sw+xx]=m}
+    const R=Math.max(2,Math.round(Math.min(sw,sh)/10)),tmp=new Float32Array(sw*sh);
+    const maxf=(src,dst,hor)=>{for(let y=0;y<sh;y++)for(let xx=0;xx<sw;xx++){let m=0;for(let k=-R;k<=R;k++){const a=hor?xx+k:xx,b=hor?y:y+k;if(a<0||b<0||a>=sw||b>=sh)continue;const v=src[b*sw+a];if(v>m)m=v}dst[y*sw+xx]=m}};
+    const bx=(src,dst,hor)=>{for(let y=0;y<sh;y++)for(let xx=0;xx<sw;xx++){let t=0,n=0;for(let k=-R;k<=R;k++){const a=hor?xx+k:xx,b=hor?y:y+k;if(a<0||b<0||a>=sw||b>=sh)continue;t+=src[b*sw+a];n++}dst[y*sw+xx]=t/n}};
+    const bg=new Float32Array(sw*sh);maxf(sg,tmp,true);maxf(tmp,bg,false);bx(bg,tmp,true);bx(tmp,bg,false);
+    const at=(xx,y)=>{const fx=Math.min(sw-1,Math.max(0,xx/f-.5)),fy=Math.min(sh-1,Math.max(0,y/f-.5)),x0=fx|0,y0=fy|0,x1=Math.min(sw-1,x0+1),y1=Math.min(sh-1,y0+1),ax=fx-x0,ay=fy-y0;return bg[y0*sw+x0]*(1-ax)*(1-ay)+bg[y0*sw+x1]*ax*(1-ay)+bg[y1*sw+x0]*(1-ax)*ay+bg[y1*sw+x1]*ax*ay};
+    const lut=new Uint8ClampedArray(256);for(let i2=0;i2<256;i2++){const v=i2/255;lut[i2]=Math.round(255*Math.pow(Math.min(1,v*1.1),1.7))}
+    for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const k=y*W+xx,i2=k*4,b=Math.max(40,at(xx,y)),sc2=255/b;
+      if(mode==='gray'){const v=lut[Math.min(255,g[k]*sc2)|0];p[i2]=p[i2+1]=p[i2+2]=v}
+      else{p[i2]=lut[Math.min(255,p[i2]*sc2)|0];p[i2+1]=lut[Math.min(255,p[i2+1]*sc2)|0];p[i2+2]=lut[Math.min(255,p[i2+2]*sc2)|0]}}
   }
   x.putImageData(d,0,0);return c}
 async function makePDFmulti(pgs){
@@ -699,9 +707,10 @@ function rot180(o){const f=document.createElement('canvas');f.width=o.width;f.he
 function fixUpright(c){return textVertical(c)?rot90(c):c}
 function textVertical(c){
   const{w,h,d}=smallGray(c,500),g=new Float32Array(w*h);for(let i=0,p=0;p<w*h;i+=4,p++)g[p]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
-  const R=Math.max(6,(Math.min(w,h)/12)|0),rows=new Float32Array(h),cols=new Float32Array(w);
-  let mean=0;for(let p=0;p<w*h;p++)mean+=g[p];mean/=w*h;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(g[y*w+x]<mean*.62){rows[y]++;cols[x]++}}
+  const IW=w+1,I=new Float64Array(IW*(h+1));
+  for(let y=0;y<h;y++){let r=0;for(let x=0;x<w;x++){r+=g[y*w+x];I[(y+1)*IW+x+1]=I[y*IW+x+1]+r}}
+  const R=Math.max(8,(Math.min(w,h)/10)|0),rows=new Float32Array(h),cols=new Float32Array(w);
+  for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let x=0;x<w;x++){const x0=Math.max(0,x-R),x1=Math.min(w,x+R+1),m=(I[y1*IW+x1]-I[y0*IW+x1]-I[y1*IW+x0]+I[y0*IW+x0])/((x1-x0)*(y1-y0));if(g[y*w+x]<m*.6){rows[y]++;cols[x]++}}}
   const vr=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length/(m*m+1e-6)};
   return vr(cols)>vr(rows)*1.15}
 async function ocrConf(c){const T=await loadTess();const w=await T.createWorker('deu',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/',langPath:'ocr/',gzip:true,workerBlobURL:false});try{const r=await w.recognize(c);const ws=(r.data.words||[]).filter(x=>x.text&&x.text.length>2);return ws.length?ws.reduce((s,x)=>s+x.confidence,0)/ws.length*Math.sqrt(ws.length):0}finally{try{await w.terminate()}catch(e){}}}
