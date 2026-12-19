@@ -18,7 +18,7 @@ button.big{padding:16px;font-size:16px;flex:1}
 button.pri{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://*.webling.ch; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -153,7 +153,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v16 · Prüfung</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v17 · ohne Webling</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -471,6 +471,7 @@ function updateDock(){
   $('dkTyp').querySelector('b').textContent=(TYPES.find(t=>t[0]===type)||TYPES[0])[1];
   $('dkMod').querySelector('b').textContent=modeLabel(mode);
   $('dkCon').querySelector('b').textContent=curContact()?curContact().n:'Aus';
+  {const only=type==='scan';['dkAlb','dkTyp','dkMod'].forEach(i=>$(i).hidden=only)}
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
 function renderActions(){
@@ -562,41 +563,13 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function waNum(p){p=String(p).replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('0'))p='41'+p.slice(1);return p}
 function contacts(){try{return JSON.parse(ls('fc-contacts','[]'))}catch(e){return[]}}
 function curContact(){const n=ls('fc-contactn','');return contacts().find(c=>c.n===n)||null}
-async function weblingPick(){
-  let dom=ls('fc-wldom',''),key=ls('fc-wlkey','');
-  if(!dom){dom=((await askText('Webling-Adresse, z.B. meinverein.webling.ch'))||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!dom)return;sv('fc-wldom',dom)}
-  if(!key){key=((await askText('Webling API-Key (bleibt nur auf diesem Handy)'))||'').trim();if(!key)return;sv('fc-wlkey',key)}
-  const q=((await askText('Name suchen (Vor- oder Nachname)'))||'').trim().replace(/["`%]/g,'');if(!q)return;
-  let step='Verbindung';
-  try{
-    const base='https://'+dom+'/api/1/member?format=full&apikey='+encodeURIComponent(key);
-    const f='`Name` LIKE "%'+q+'%" OR `Vorname` LIKE "%'+q+'%"';
-    let r=await fetch(base+'&filter='+encodeURIComponent(f));
-    if(r.status===400)r=await fetch(base);
-    if(r.status===401||r.status===403){sv('fc-wlkey','');toast('Webling: API-Key ungültig oder ohne Recht ('+r.status+'). Bitte neu eingeben');return}
-    if(r.status===404){sv('fc-wldom','');toast('Webling: Adresse nicht gefunden. Bitte neu eingeben');return}
-    if(!r.ok){toast('Webling Fehler '+r.status);return}
-    step='Antwort lesen';
-    const arr=await r.json();const res=[];let anyName=0,keys='';
-    const ql=q.toLowerCase();
-    for(const m of (Array.isArray(arr)?arr:[])){const pr=(m&&m.properties)||{};
-      const n=((pr['Vorname']||'')+' '+(pr['Name']||'')).trim();
-      if(!n.toLowerCase().includes(ql))continue;anyName++;if(!keys)keys=Object.keys(pr).join(', ');
-      let tel='';for(const k of Object.keys(pr)){if(/mobil|handy|natel|tel|phone/i.test(k)&&waNum(pr[k]||'').length>=7){tel=pr[k];if(/mobil|handy|natel/i.test(k))break}}
-      if(waNum(tel).length>=7)res.push({n,p:waNum(tel)})}
-    if(!res.length){toast(anyName?'Treffer ohne Handynummer. Felder: '+keys.slice(0,150):'Kein Treffer für «'+q+'»');return}
-    let c=res[0];
-    if(res.length>1){const v=await pickWheel('Treffer wählen',res.map(x=>[x.n,x.n+' · '+x.p]),res[0].n);if(v===null)return;c=res.find(x=>x.n===v)||res[0]}
-    const l=contacts().filter(x=>x.n!==c.n);l.push(c);sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',c.n);toast('Kontakt «'+c.n+'» aus Webling übernommen');updateDock();
-  }catch(e){toast(step==='Verbindung'?'Webling blockiert die Abfrage aus der App (Browser-Sperre) oder keine Verbindung':'Webling-Antwort nicht lesbar')}
-}
+try{localStorage.removeItem('fc-wlkey');localStorage.removeItem('fc-wldom')}catch(e){}
 async function pickContact(){
   const list=contacts();
-  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],['__wl','Aus Webling suchen …'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
+  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
   if(v===null)return;
   if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.map(c=>[c.n,c.n]),list[0].n);if(d===null)return;
     if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','');toast('Kontakt gelöscht')}
-  else if(v==='__wl'){await weblingPick();return}
   else if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
   else if(v==='__new'){
     const n=(await askText('Name des Kontakts')||'').trim();if(!n)return;
