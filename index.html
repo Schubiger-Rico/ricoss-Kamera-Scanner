@@ -150,7 +150,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v12 · Eingabe oben</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v13 · WhatsApp nach Sichern</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -623,7 +623,7 @@ async function shareItem(p,auto){
     const f=p.kind==='scan'?new File([p.pdf],p.name+'.pdf',{type:'application/pdf'}):new File([p.blob],p.name+extOf(p),{type:p.blob.type||'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});notifyAsk(p);return}
     toast('Teilen geht nur in der installierten Web-App');
-  }catch(e){if(auto&&e&&e.name==='NotAllowedError'){toast('Bitte unten auf «In pCloud sichern» tippen')}else if(!e||e.name!=='AbortError')toast('Teilen fehlgeschlagen: '+(e&&e.name||'?')+'. Nimm «Als Datei laden».')}
+  }catch(e){if(e&&e.name==='AbortError'&&curContact()){notifyAsk(p);return}if(auto&&e&&e.name==='NotAllowedError'){toast('Bitte unten auf «In pCloud sichern» tippen')}else if(!e||e.name!=='AbortError')toast('Teilen fehlgeschlagen: '+(e&&e.name||'?')+'. Nimm «Als Datei laden».')}
 }
 function dlItem(p){try{const b=p.kind==='scan'?p.pdf:p.blob,u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=p.name+extOf(p);document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);toast('Datei wird geladen …')}catch(e){toast('Laden nicht möglich')}}
 $('vShare').onclick=()=>{if(curItem)shareItem(curItem)};
