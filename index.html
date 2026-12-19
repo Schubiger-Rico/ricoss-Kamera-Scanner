@@ -683,6 +683,23 @@ async function scanOcr(){
   try{const txt=await ocrText(sc.pages[0].c);const r=parseReceipt(txt);sc.ocr={state:'ok',date:r.date,amt:r.amt}}catch(e){sc.ocr={state:'fail'}}
   scanUI()}
 function todayJMT(t){const d=new Date(t);return String(d.getFullYear()%100).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')}
+
+function smallGray(c,W){const k=Math.min(1,W/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*k)),h=Math.max(8,Math.round(c.height*k)),t=document.createElement('canvas');t.width=w;t.height=h;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,w,h);return{t,w,h,d:x.getImageData(0,0,w,h).data}}
+function textVertical(c){
+  const{w,h,d}=smallGray(c,500),g=new Float32Array(w*h);for(let i=0,p=0;p<w*h;i+=4,p++)g[p]=d[i]*.299+d[i+1]*.587+d[i+2]*.114;
+  const R=Math.max(6,(Math.min(w,h)/12)|0),rows=new Float32Array(h),cols=new Float32Array(w);
+  let mean=0;for(let p=0;p<w*h;p++)mean+=g[p];mean/=w*h;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(g[y*w+x]<mean*.62){rows[y]++;cols[x]++}}
+  const vr=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;return a.reduce((s,v)=>s+(v-m)*(v-m),0)/a.length/(m*m+1e-6)};
+  return vr(cols)>vr(rows)*1.15}
+async function ocrConf(c){const T=await loadTess();const w=await T.createWorker('deu',1,{workerPath:'ocr/worker.min.js',corePath:'ocr/',langPath:'ocr/',gzip:true,workerBlobURL:false});try{const r=await w.recognize(c);const ws=(r.data.words||[]).filter(x=>x.text&&x.text.length>2);return ws.length?ws.reduce((s,x)=>s+x.confidence,0)/ws.length*Math.sqrt(ws.length):0}finally{try{await w.terminate()}catch(e){}}}
+async function autoFlip(){
+  const tok=sc.flipTok=(sc.flipTok||0)+1,base=sc.flatRaw;
+  try{
+    const a=smallGray(base,900).t,b=document.createElement('canvas');b.width=a.width;b.height=a.height;const x=b.getContext('2d');x.translate(b.width,b.height);x.rotate(Math.PI);x.drawImage(a,0,0);
+    const ca=await ocrConf(a),cb=await ocrConf(b);
+    if(tok===sc.flipTok&&sc.flatRaw===base&&sc.step==='enhance'&&cb>ca*1.3){const f=document.createElement('canvas');f.width=base.width;f.height=base.height;const y=f.getContext('2d');y.translate(f.width,f.height);y.rotate(Math.PI);y.drawImage(base,0,0);sc.flatRaw=f;toast('Seite automatisch gedreht');scanUI()}
+  }catch(e){}}
 async function scanOpen(fs,reset){
   if(reset){sc.pages=[];sc.ocr=null}sc.queue=fs.slice(1);
   $('scanner').classList.add('show');await scanLoad(fs[0]);
@@ -716,7 +733,7 @@ function scanUI(){
     const r=row();
     r.appendChild(btn('Neu erkennen',()=>{const d=detectQuad(sc.img);sc.quad=d.q.map(p=>({x:p.x*sc.k,y:p.y*sc.k}));sc.found=d.found;scanUI()}));
     r.appendChild(btn('Ganzes Bild',()=>{sc.quad=[{x:0,y:0},{x:sc.cw,y:0},{x:sc.cw,y:sc.ch},{x:0,y:sc.ch}];scanUI()}));
-    r.appendChild(btn('Zuschneiden ✓',()=>{sc.flatRaw=warpQuad(sc.img,sc.quad,sc.k);if(sc.flatRaw.width>sc.flatRaw.height*1.15)sc.flatRaw=rot90(sc.flatRaw);sc.step='enhance';scanUI()},'pri'));
+    r.appendChild(btn('Zuschneiden ✓',()=>{sc.flatRaw=warpQuad(sc.img,sc.quad,sc.k);if(textVertical(sc.flatRaw))sc.flatRaw=rot90(sc.flatRaw);sc.step='enhance';scanUI();autoFlip()},'pri'));
     pn.appendChild(r);
   }else if(sc.step==='enhance'){
     sc.flat=enhanceScan(sc.flatRaw,sc.filter);const cv=$('scCv');cv.width=sc.flat.width;cv.height=sc.flat.height;cv.getContext('2d').drawImage(sc.flat,0,0);drawOverlay();
