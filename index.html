@@ -161,7 +161,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
 <div id="toast"></div>
 
 <script>
-let ALBUMS=['Privat','Geschäft','Judo','Burger'];
+let ALBUMS=['Privat','Judo'];
 try{const x=JSON.parse(localStorage.getItem('fc-albums')||'null');if(Array.isArray(x)&&x.length)ALBUMS=x}catch(e){}
 const $=id=>document.getElementById(id);
 let album='Privat';
