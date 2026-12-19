@@ -570,7 +570,7 @@ function afterSave(p){
   const a=$('after'),c=curContact(),file=p.name+extOf(p);
   a.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Gespeichert</b><button id="afX" style="padding:2px 10px">✕</button></div><div style="color:var(--mut);font-size:13px;margin:4px 0 10px;word-break:break-all">'+esc(file)+' · '+esc(p.album)+'</div><div style="color:var(--mut);font-size:12px;margin-bottom:8px">Im Menü frei wählen: «Bild sichern» (Fotos), Dateien, pCloud, OneDrive …</div><div class="opts"><button class="pri" id="afShare">'+(p.kind==='scan'?'In pCloud sichern':'Auf Handy speichern')+'</button></div>';
   if(c){const l=document.createElement('a');l.className='bl';l.target='_blank';l.rel='noopener';l.href='https://wa.me/'+c.p+'?text='+encodeURIComponent(p.kind==='scan'&&p.folder?'Neues PDF in '+p.folder+': '+file:'Neu gespeichert: '+file+' (Album '+p.album+')');l.textContent='WhatsApp an '+c.n;a.querySelector('.opts').appendChild(l)}
-  a.classList.add('show');$('afX').onclick=()=>a.classList.remove('show');$('afShare').onclick=()=>shareItem(p);
+  a.classList.add('show');$('afX').onclick=()=>a.classList.remove('show');$('afShare').onclick=()=>shareItem(p);{const d=document.createElement('button');d.textContent='Als Datei laden';d.onclick=()=>dlItem(p);a.querySelector('.opts').appendChild(d)}
   clearTimeout(afterSave.t);if(p.kind!=='scan')afterSave.t=setTimeout(()=>a.classList.remove('show'),20000);
 }
 
@@ -587,8 +587,9 @@ async function shareItem(p){
     const f=p.kind==='scan'?new File([p.pdf],p.name+'.pdf',{type:'application/pdf'}):new File([p.blob],p.name+extOf(p),{type:p.blob.type||'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});notifyAsk(p);return}
     toast('Teilen geht nur in der installierten Web-App');
-  }catch(e){if(!e||e.name!=='AbortError')toast('Teilen nicht möglich')}
+  }catch(e){if(!e||e.name!=='AbortError')toast('Teilen fehlgeschlagen: '+(e&&e.name||'?')+'. Nimm «Als Datei laden».')}
 }
+function dlItem(p){try{const b=p.kind==='scan'?p.pdf:p.blob,u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=p.name+extOf(p);document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);toast('Datei wird geladen …')}catch(e){toast('Laden nicht möglich')}}
 $('vShare').onclick=()=>{if(curItem)shareItem(curItem)};
 
 /* ---------- Scanner ---------- */
