@@ -148,7 +148,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v8 · Webling</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v9 · Betrag immer</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -811,11 +811,11 @@ async function scanName(alb,t){
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
   if(sc.step==='after'&&sc.ocr&&sc.ocr.state==='run'){toast('Betrag wird noch gelesen …');for(let k=0;k<120&&sc.ocr&&sc.ocr.state==='run';k++)await new Promise(r=>setTimeout(r,250))}
-  {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()){const v=await askText('Betrag eingeben, z.B. 127.50 (leer = ohne Betrag)');if(v===null||v===undefined){return}am.value=String(v).trim().replace(',','.')}}
+  let amtAsk=null;{const am=$('scAmt');if(!am||!am.value.trim()){const v=await askText('Betrag eingeben, z.B. 127.50 (leer = ohne Betrag)');if(v===null||v===undefined)return;amtAsk=String(v).trim().replace(',','.');if(am)am.value=amtAsk}}
   if(sc.step==='enhance'&&sc.flat)sc.pages.push({c:sc.flat});
   if(!sc.pages.length){toast('Noch keine Seite');return}
   const built=await buildScanPdf();const pgs=built.pgs,thumb=built.thumb;
-  const dIn=(($('scDate')||{}).value||'').trim(),aIn=(($('scAmt')||{}).value||'').trim().replace(',','.');sc.nameDate=dIn;sc.nameAmt=aIn;const fol=(($('scFolder')||{}).value||'').trim();if($('scFolder'))sv('fc-scanfolder',fol);
+  const dIn=(($('scDate')||{}).value||'').trim(),aIn=amtAsk!==null?amtAsk:(($('scAmt')||{}).value||'').trim().replace(',','.');sc.nameDate=dIn;sc.nameAmt=aIn;const fol=(($('scFolder')||{}).value||'').trim();if($('scFolder'))sv('fc-scanfolder',fol);
   const pdf=built.pdf,t=Date.now(),alb=album;
   const o={id:t+'-'+Math.random().toString(36).slice(2,6),album:alb,blob:thumb,pdf,date:t,kind:'scan',tag:'Scan',motiv:'Dokument',pages:pgs.length,folder:fol,name:await scanName(alb,t)};
   await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.pdfCache=null;$('scanner').classList.remove('show');
