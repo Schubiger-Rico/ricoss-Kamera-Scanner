@@ -770,7 +770,7 @@ function scanUI(){
     const keep=id=>($(id)||{}).value;
     const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;margin-top:8px';
     rw.appendChild(inp('scDate','Datum jj.mm.tt',keep('scDate')||oc.date||''));rw.appendChild(inp('scAmt','Betrag',keep('scAmt')||oc.amt||''));pn.appendChild(rw);
-    const st=document.createElement('div');st.style.cssText='color:var(--mut);font-size:12px;margin-top:4px';st.textContent=oc.state==='run'?'Datum und Betrag werden gelesen …':oc.state==='fail'?'Automatisches Lesen nicht möglich, bitte von Hand eintragen.':oc.state==='ok'?'Name: '+((rw.children[0].value||todayJMT(Date.now()))+' Ausgaben'+(rw.children[1].value?' -'+rw.children[1].value:'')):'';pn.appendChild(st);
+    const st=document.createElement('div');st.style.cssText='color:var(--mut);font-size:12px;margin-top:4px';st.textContent=oc.state==='run'?'Datum und Betrag werden gelesen …':oc.state==='fail'?'Automatisches Lesen nicht möglich, bitte von Hand eintragen.':oc.state==='ok'?'Name: '+((rw.children[0].value||todayJMT(Date.now()))+(rw.children[1].value?'-'+rw.children[1].value:''))+'.pdf':'';pn.appendChild(st);
     if(!sc.ocr)setTimeout(scanOcr,50);
     const fi=document.createElement('input');fi.id='scFolder';fi.placeholder='Ordner, z.B. 2.3.4 Rechnung (für WhatsApp-Text)';fi.value=ls('fc-scanfolder','');fi.style.cssText='width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit';pn.appendChild(fi);
     const r=row();r.appendChild(btn('+ Weitere Seite',()=>$('inScanAdd').click()));r.appendChild(btn('Fertig: PDF sichern',scanSave,'pri'));pn.appendChild(r);
@@ -778,7 +778,7 @@ function scanUI(){
   if(sc.pages.length){const th=document.createElement('div');th.id='scThumbs';sc.pages.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img');im.src=p.c.toDataURL('image/jpeg',.5);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{sc.pages.splice(i,1);scanUI()};d.appendChild(im);d.appendChild(x);th.appendChild(d)});pn.appendChild(th)}
 }
 async function scanName(alb,t){
-  const base=(sc.nameDate||todayJMT(t))+' Ausgaben'+(sc.nameAmt?' -'+sc.nameAmt:'');
+  const base=(sc.nameDate||todayJMT(t))+(sc.nameAmt?'-'+sc.nameAmt:'');
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
   if(sc.step==='after'&&sc.ocr&&sc.ocr.state==='run'){toast('Betrag wird noch gelesen …');for(let k=0;k<120&&sc.ocr&&sc.ocr.state==='run';k++)await new Promise(r=>setTimeout(r,250))}
