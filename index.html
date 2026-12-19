@@ -149,7 +149,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v10 · nur Weiter grün</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v11 · Webling Diagnose</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -566,20 +566,28 @@ async function weblingPick(){
   if(!dom){dom=((await askText('Webling-Adresse, z.B. meinverein.webling.ch'))||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!dom)return;sv('fc-wldom',dom)}
   if(!key){key=((await askText('Webling API-Key (bleibt nur auf diesem Handy)'))||'').trim();if(!key)return;sv('fc-wlkey',key)}
   const q=((await askText('Name suchen (Vor- oder Nachname)'))||'').trim().replace(/["`%]/g,'');if(!q)return;
+  let step='Verbindung';
   try{
+    const base='https://'+dom+'/api/1/member?format=full&apikey='+encodeURIComponent(key);
     const f='`Name` LIKE "%'+q+'%" OR `Vorname` LIKE "%'+q+'%"';
-    const r=await fetch('https://'+dom+'/api/1/member?format=full&filter='+encodeURIComponent(f)+'&apikey='+encodeURIComponent(key));
-    if(r.status===401||r.status===403){sv('fc-wlkey','');toast('API-Key ungültig, bitte neu eingeben');return}
-    if(!r.ok)throw new Error(r.status);
-    const arr=await r.json();const res=[];
+    let r=await fetch(base+'&filter='+encodeURIComponent(f));
+    if(r.status===400)r=await fetch(base);
+    if(r.status===401||r.status===403){sv('fc-wlkey','');toast('Webling: API-Key ungültig oder ohne Recht ('+r.status+'). Bitte neu eingeben');return}
+    if(r.status===404){sv('fc-wldom','');toast('Webling: Adresse nicht gefunden. Bitte neu eingeben');return}
+    if(!r.ok){toast('Webling Fehler '+r.status);return}
+    step='Antwort lesen';
+    const arr=await r.json();const res=[];let anyName=0,keys='';
+    const ql=q.toLowerCase();
     for(const m of (Array.isArray(arr)?arr:[])){const pr=(m&&m.properties)||{};
-      const tel=pr['Mobile']||pr['Mobiltelefon']||pr['Handy']||pr['Natel']||pr['Telefon Mobil']||pr['Mobil']||pr['Telefon']||pr['Telefon privat']||pr['Tel. Mobil']||'';
-      const n=((pr['Vorname']||'')+' '+(pr['Name']||'')).trim();if(n&&waNum(tel).length>=7)res.push({n,p:waNum(tel)})}
-    if(!res.length){toast('Kein Treffer mit Handynummer');return}
+      const n=((pr['Vorname']||'')+' '+(pr['Name']||'')).trim();
+      if(!n.toLowerCase().includes(ql))continue;anyName++;if(!keys)keys=Object.keys(pr).join(', ');
+      let tel='';for(const k of Object.keys(pr)){if(/mobil|handy|natel|tel|phone/i.test(k)&&waNum(pr[k]||'').length>=7){tel=pr[k];if(/mobil|handy|natel/i.test(k))break}}
+      if(waNum(tel).length>=7)res.push({n,p:waNum(tel)})}
+    if(!res.length){toast(anyName?'Treffer ohne Handynummer. Felder: '+keys.slice(0,150):'Kein Treffer für «'+q+'»');return}
     let c=res[0];
     if(res.length>1){const v=await pickWheel('Treffer wählen',res.map(x=>[x.n,x.n+' · '+x.p]),res[0].n);if(v===null)return;c=res.find(x=>x.n===v)||res[0]}
     const l=contacts().filter(x=>x.n!==c.n);l.push(c);sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',c.n);toast('Kontakt «'+c.n+'» aus Webling übernommen');updateDock();
-  }catch(e){toast('Webling nicht erreichbar (Adresse/Key prüfen)')}
+  }catch(e){toast(step==='Verbindung'?'Webling blockiert die Abfrage aus der App (Browser-Sperre) oder keine Verbindung':'Webling-Antwort nicht lesbar')}
 }
 async function pickContact(){
   const list=contacts();
