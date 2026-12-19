@@ -18,7 +18,7 @@ button.big{padding:16px;font-size:16px;flex:1}
 button.pri{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #hdrNote,#tFoto,#btnSet,#albums,#filters,section.preset,header+.note,#dkAlb,#dkTyp,#dkMod,#btnShoot,#btnPick{display:none!important}
-#tScan{flex:1;aspect-ratio:auto!important;height:150px}
+#tScan,#tScan.on{flex:1;aspect-ratio:auto!important;height:150px;background:#74e84812!important;color:var(--ac)!important;border:1.5px solid #74e84888!important}#tScan b,#tScan.on b{color:var(--ac)!important}
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -155,7 +155,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">Kassier v2</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">Kassier v3</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
