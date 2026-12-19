@@ -17,6 +17,8 @@ button.big{padding:16px;font-size:16px;flex:1}
 #scanner button.on{background:#74e84812;color:var(--ac);border:2px solid var(--ac);font-weight:700}
 button.pri{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#hdrNote,#tFoto,#btnSet,#albums,#filters,section.preset,header+.note,#dkAlb,#dkTyp,#dkMod,#btnShoot,#btnPick{display:none!important}
+#tScan{flex:1;aspect-ratio:auto!important;height:150px}
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -67,10 +69,10 @@ h1{font-size:20px;margin:0 0 10px}
 </div>
 <section class="preset"><div class="col" id="hrd"></div><div class="ptxt">Räder drehen<br><small>Voreinstellung für jedes neue Foto. Wert antippen = zurücksetzen.</small></div><div class="row3" id="hwh"></div></section>
 <div class="filters" id="filters"></div>
-<div class="note">HDR: 3 Fotos vom selben Motiv machen (dunkel, normal, hell), ruhig halten, dann hier zusammenfügen. Selfie und Makro werden aus den Foto-Daten automatisch erkannt. Bilder bleiben im Album dieser Seite. In die Fotos-App: Bild öffnen, gedrückt halten, «Zu Fotos hinzufügen».</div>
+<div class="note" id="hdrNote" hidden>HDR: 3 Fotos vom selben Motiv machen (dunkel, normal, hell), ruhig halten, dann hier zusammenfügen. Selfie und Makro werden aus den Foto-Daten automatisch erkannt. Bilder bleiben im Album dieser Seite. In die Fotos-App: Bild öffnen, gedrückt halten, «Zu Fotos hinzufügen».</div>
 <div id="selBar" class="row2" hidden><button id="selTgl">Auswählen</button><button id="selAll" hidden>Alle</button><button id="selDel" hidden class="danger">Löschen</button></div>
 <div id="gallery" class="grid"></div>
-<div id="empty" class="empty" hidden>Noch keine Fotos in diesem Album.</div>
+<div id="empty" class="empty" hidden>Noch keine Scans.</div>
 
 <style>
 #editor,#viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:10}
@@ -153,7 +155,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v17 · ohne Webling</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">Kassier v1</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -180,7 +182,7 @@ const defaults=()=>({ev:0,iso:2,tm:-7,dof:0,contrast:0,sat:0,warm:0,vig:0,quarte
 let st=defaults(),img=null,tab='Licht',curId=null,curTag='',curMotiv='',filt='Alle';
 let preset={ev:0,contrast:0,sat:0,iso:2,tm:-7,dof:0};try{Object.assign(preset,JSON.parse(localStorage.getItem('ks:fc-preset')||'{}'))}catch(e){}
 const ls=(k,d)=>{try{return localStorage.getItem('ks:'+k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('ks:'+k,v)}catch(e){}};
-let type=ls('fc-type','photo'),mode=ls('fc-mode','auto'),lastL=.45,curL=.45;
+let type='scan',mode=ls('fc-mode','auto'),lastL=.45,curL=.45;
 const TYPES=[['photo','Foto'],['video','Video'],['hdr','HDR']];
 const MODES=[['auto','AUTO · Motiv'],['P','P · Programm'],['S','S · Zeit-Vorrang'],['A','A · Tiefenschärfe'],['manual','M · Manuell'],['U1','U1 · Eigene 1'],['U2','U2 · Eigene 2'],['U3','U3 · Eigene 3'],['Sport','Sport'],['Landschaft','Landschaft'],['Nacht','Nacht'],['Porträt','Porträt'],['Essen','Essen'],['Makro','Makro']];
 const PRESETS={Sport:{contrast:15,sat:10},Landschaft:{contrast:10,sat:20},Nacht:{ev:.6,contrast:10,sat:-5},'Porträt':{warm:8,sat:-5,vig:15},Essen:{warm:10,sat:25,contrast:8},Makro:{contrast:12,sat:15,vig:10},Sonnenuntergang:{warm:18,sat:20},Dokument:{contrast:35,sat:-60}};
@@ -214,7 +216,7 @@ let bf=false;
 async function backfill(){if(bf)return;bf=true;let ch=false;
   for(const p of await dbAll()){if(p.motiv===undefined){p.motiv=await motivOf(p.blob,p.kind);await dbPut(p);ch=true}}
   bf=false;if(ch)drawGallery()}
-let urls=[],curItem=null,started=false;let selMode=false;const selSet=new Set();let delArm=0;
+let urls=[],curItem=null,started=true;let selMode=false;const selSet=new Set();let delArm=0;
 const FILTERS=['Alle','Foto','Video','HDR','Selfie','Makro','Landschaft','Sport','Nacht','Sonnenuntergang','Dokument','Essen','Tier','Person'];
 const MOTIVS=['','Sport','Landschaft','Nacht','Sonnenuntergang','Dokument','Essen','Tier','Person'];
 const normM=m=>m==='Himmel'||m==='Natur'?'Landschaft':m;
