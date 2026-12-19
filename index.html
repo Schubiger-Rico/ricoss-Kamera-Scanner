@@ -576,7 +576,7 @@ function afterSave(p){
 async function shareItem(p){
   try{
     const f=p.kind==='scan'?new File([p.pdf],p.name+'.pdf',{type:'application/pdf'}):new File([p.blob],p.name+extOf(p),{type:p.blob.type||'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:p.name});return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
     toast('Teilen geht nur in der installierten Web-App');
   }catch(e){if(!e||e.name!=='AbortError')toast('Teilen nicht möglich')}
 }
@@ -741,6 +741,7 @@ async function scanName(alb,t){
   const base=(sc.nameDate||todayJMT(t))+' Ausgaben'+(sc.nameAmt?' -'+sc.nameAmt:'');
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
+  {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()&&!sc.warned){sc.warned=true;toast('Betrag fehlt: eintragen oder nochmal auf PDF sichern tippen');am.focus();return}sc.warned=false}
   if(sc.step==='enhance'&&sc.flat)sc.pages.push({c:sc.flat});
   if(!sc.pages.length){toast('Noch keine Seite');return}
   toast('PDF wird erstellt …');await new Promise(r=>setTimeout(r,40));
