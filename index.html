@@ -444,7 +444,7 @@ function pickWheel(title,items,cur){return new Promise(res=>{
 function askText(title){return new Promise(res=>{
   const sh=$('sheet'),box=$('shBox');
   box.innerHTML='<h3></h3><input id="shIn" maxlength="24" aria-label="Name" style="width:100%;font:inherit;font-size:18px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div class="actions" style="padding:12px 0 0"><button class="big" id="shNo">Abbrechen</button><button class="big pri" id="shOk">Hinzufügen</button></div>';
-  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';sh.classList.add('show');$('shIn').focus();
+  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/betrag/i.test(title))$('shIn').inputMode='decimal';sh.classList.add('show');$('shIn').focus();
   const close=v=>{sh.classList.remove('show');res(v)};
   $('shOk').onclick=()=>close($('shIn').value.trim());$('shNo').onclick=()=>close(null);sh.onclick=e=>{if(e.target===sh)close(null)};
 })}
@@ -786,7 +786,7 @@ async function scanName(alb,t){
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
   if(sc.step==='after'&&sc.ocr&&sc.ocr.state==='run'){toast('Betrag wird noch gelesen …');for(let k=0;k<120&&sc.ocr&&sc.ocr.state==='run';k++)await new Promise(r=>setTimeout(r,250))}
-  {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()&&!sc.warned){sc.warned=true;am.style.borderColor='#d0302f';am.placeholder='Betrag eintragen!';am.focus();toast('Betrag fehlt. Eintragen oder noch einmal auf «PDF sichern» tippen, dann ohne Betrag.');return}sc.warned=false}
+  {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()){const v=await askText('Betrag eingeben, z.B. 127.50 (leer = ohne Betrag)');if(v===null||v===undefined){return}am.value=String(v).trim().replace(',','.')}}
   if(sc.step==='enhance'&&sc.flat)sc.pages.push({c:sc.flat});
   if(!sc.pages.length){toast('Noch keine Seite');return}
   const built=await buildScanPdf();const pgs=built.pgs,thumb=built.thumb;
