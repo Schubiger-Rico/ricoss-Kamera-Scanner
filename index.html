@@ -573,10 +573,19 @@ function afterSave(p){
   a.classList.add('show');$('afX').onclick=()=>a.classList.remove('show');$('afShare').onclick=()=>shareItem(p);
   clearTimeout(afterSave.t);if(p.kind!=='scan')afterSave.t=setTimeout(()=>a.classList.remove('show'),20000);
 }
+
+function notifyAsk(p){
+  const c=curContact();if(!c){toast('Gesichert');return}
+  const a=$('after'),file=p.name+extOf(p),txt=p.kind==='scan'&&p.folder?'Neues PDF in '+p.folder+': '+file:'Neu gespeichert: '+file+' (Album '+p.album+')';
+  a.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Gesichert. '+esc(c.n)+' informieren?</b><button id="afX2" style="padding:2px 10px">✕</button></div><div style="color:var(--mut);font-size:13px;margin:6px 0 10px;word-break:break-all">'+esc(txt)+'</div><div class="opts"></div>';
+  const l=document.createElement('a');l.className='bl';l.target='_blank';l.rel='noopener';l.href='https://wa.me/'+c.p+'?text='+encodeURIComponent(txt);l.textContent='Ja, WhatsApp an '+c.n;
+  const n=document.createElement('button');n.textContent='Nein';n.onclick=()=>a.classList.remove('show');l.onclick=()=>setTimeout(()=>a.classList.remove('show'),400);
+  a.querySelector('.opts').appendChild(l);a.querySelector('.opts').appendChild(n);a.classList.add('show');$('afX2').onclick=()=>a.classList.remove('show');
+  clearTimeout(afterSave.t)}
 async function shareItem(p){
   try{
     const f=p.kind==='scan'?new File([p.pdf],p.name+'.pdf',{type:'application/pdf'}):new File([p.blob],p.name+extOf(p),{type:p.blob.type||'image/jpeg'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});notifyAsk(p);return}
     toast('Teilen geht nur in der installierten Web-App');
   }catch(e){if(!e||e.name!=='AbortError')toast('Teilen nicht möglich')}
 }
