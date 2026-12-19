@@ -582,12 +582,12 @@ function notifyAsk(p){
   const n=document.createElement('button');n.textContent='Nein';n.onclick=()=>a.classList.remove('show');l.onclick=()=>setTimeout(()=>a.classList.remove('show'),400);
   a.querySelector('.opts').appendChild(l);a.querySelector('.opts').appendChild(n);a.classList.add('show');$('afX2').onclick=()=>a.classList.remove('show');
   clearTimeout(afterSave.t)}
-async function shareItem(p){
+async function shareItem(p,auto){
   try{
     const f=p.kind==='scan'?new File([p.pdf],p.name+'.pdf',{type:'application/pdf'}):new File([p.blob],p.name+extOf(p),{type:p.blob.type||'image/jpeg'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});notifyAsk(p);return}
     toast('Teilen geht nur in der installierten Web-App');
-  }catch(e){if(!e||e.name!=='AbortError')toast('Teilen fehlgeschlagen: '+(e&&e.name||'?')+'. Nimm «Als Datei laden».')}
+  }catch(e){if(auto&&e&&e.name==='NotAllowedError'){toast('Bitte unten auf «In pCloud sichern» tippen')}else if(!e||e.name!=='AbortError')toast('Teilen fehlgeschlagen: '+(e&&e.name||'?')+'. Nimm «Als Datei laden».')}
 }
 function dlItem(p){try{const b=p.kind==='scan'?p.pdf:p.blob,u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=p.name+extOf(p);document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);toast('Datei wird geladen …')}catch(e){toast('Laden nicht möglich')}}
 $('vShare').onclick=()=>{if(curItem)shareItem(curItem)};
@@ -766,6 +766,9 @@ function scanUI(){
     r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';scanUI()}},'pri'));pn.appendChild(r2);
   }else{
     drawOverlay();hint('Seite hinzugefügt. Weitere Seite scannen oder als PDF sichern.');
+    const dl=document.createElement('div');dl.style.cssText='margin-top:8px;color:var(--mut);font-size:12px';dl.textContent='Speichern in:';pn.appendChild(dl);
+    {const rr=row();rr.style.marginTop='4px';const cur=ls('fc-scandest','app');[['app','Nur App'],['share','Menü: pCloud, Dateien …'],['file','Als Datei laden']].forEach(([k,l])=>rr.appendChild(btn(l,()=>{sv('fc-scandest',k);scanUI()},cur===k?'on':'')));pn.appendChild(rr)}
+    buildScanPdf().catch(()=>{});
     const oc=sc.ocr||{},inp=(id,ph,v)=>{const i=document.createElement('input');i.id=id;i.placeholder=ph;i.value=v||'';i.style.cssText='flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit';return i};
     const keep=id=>($(id)||{}).value;
     const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;margin-top:8px';
@@ -785,14 +788,21 @@ async function scanSave(){
   {const am=$('scAmt');if(am&&sc.step==='after'&&!am.value.trim()&&!sc.warned){sc.warned=true;am.style.borderColor='#d0302f';am.placeholder='Betrag eintragen!';am.focus();toast('Betrag fehlt. Eintragen oder noch einmal auf «PDF sichern» tippen, dann ohne Betrag.');return}sc.warned=false}
   if(sc.step==='enhance'&&sc.flat)sc.pages.push({c:sc.flat});
   if(!sc.pages.length){toast('Noch keine Seite');return}
-  toast('PDF wird erstellt …');await new Promise(r=>setTimeout(r,40));
-  const pgs=[];let thumb=null;
-  for(const p of sc.pages){const b=await new Promise(r=>p.c.toBlob(r,'image/jpeg',.88));if(!thumb)thumb=b;pgs.push({jpg:new Uint8Array(await b.arrayBuffer()),w:p.c.width,h:p.c.height})}
+  const built=await buildScanPdf();const pgs=built.pgs,thumb=built.thumb;
   const dIn=(($('scDate')||{}).value||'').trim(),aIn=(($('scAmt')||{}).value||'').trim().replace(',','.');sc.nameDate=dIn;sc.nameAmt=aIn;const fol=(($('scFolder')||{}).value||'').trim();if($('scFolder'))sv('fc-scanfolder',fol);
-  const pdf=await makePDFmulti(pgs),t=Date.now(),alb=album;
+  const pdf=built.pdf,t=Date.now(),alb=album;
   const o={id:t+'-'+Math.random().toString(36).slice(2,6),album:alb,blob:thumb,pdf,date:t,kind:'scan',tag:'Scan',motiv:'Dokument',pages:pgs.length,folder:fol,name:await scanName(alb,t)};
-  await dbPut(o);sc.pages=[];sc.ocr=null;$('scanner').classList.remove('show');drawGallery();toast('PDF gesichert in «'+alb+'»');afterSave(o);
+  await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.pdfCache=null;$('scanner').classList.remove('show');
+  if(dest==='share')shareItem(o,true);else if(dest==='file')dlItem(o);
+  drawGallery();toast('PDF gesichert in «'+alb+'»');afterSave(o);
 }
+async function buildScanPdf(){
+  const key=sc.pages.map(p=>p.c);
+  if(sc.pdfCache&&sc.pdfCache.key.length===key.length&&sc.pdfCache.key.every((c,i)=>c===key[i]))return sc.pdfCache.p;
+  const pr=(async()=>{const pgs=[];let thumb=null;
+    for(const p of sc.pages){const b=await new Promise(r=>p.c.toBlob(r,'image/jpeg',.88));if(!thumb)thumb=b;pgs.push({jpg:new Uint8Array(await b.arrayBuffer()),w:p.c.width,h:p.c.height})}
+    return{pgs,thumb,pdf:await makePDFmulti(pgs)}})();
+  sc.pdfCache={key,p:pr};return pr}
 $('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;$('scanner').classList.remove('show')};
 $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
