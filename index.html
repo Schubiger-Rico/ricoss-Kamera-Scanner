@@ -148,7 +148,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v6 · WhatsApp-Wahl</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v7 · Kontakt löschen</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -476,7 +476,9 @@ function renderActions(){
 }
 async function pickAlbum(){
   const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a]),['__new','＋ Neues Album …']],album);if(v===null)return;
-  if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
+  if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.map(c=>[c.n,c.n]),list[0].n);if(d===null)return;
+    if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','');toast('Kontakt gelöscht')}
+  else if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
   else if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
   sv('fc-album',album);updateDock();drawGallery();
 }
@@ -559,7 +561,7 @@ function contacts(){try{return JSON.parse(ls('fc-contacts','[]'))}catch(e){retur
 function curContact(){const n=ls('fc-contactn','');return contacts().find(c=>c.n===n)||null}
 async function pickContact(){
   const list=contacts();
-  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
+  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
   if(v===null)return;
   if(v==='__new'){
     const n=(await askText('Name des Kontakts')||'').trim();if(!n)return;
