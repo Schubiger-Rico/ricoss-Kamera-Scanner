@@ -148,7 +148,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v5 · Betrag-Dialog</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v6 · WhatsApp-Wahl</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -476,7 +476,8 @@ function renderActions(){
 }
 async function pickAlbum(){
   const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a]),['__new','＋ Neues Album …']],album);if(v===null)return;
-  if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
+  if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
+  else if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
   sv('fc-album',album);updateDock();drawGallery();
 }
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
@@ -558,7 +559,7 @@ function contacts(){try{return JSON.parse(ls('fc-contacts','[]'))}catch(e){retur
 function curContact(){const n=ls('fc-contactn','');return contacts().find(c=>c.n===n)||null}
 async function pickContact(){
   const list=contacts();
-  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
+  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
   if(v===null)return;
   if(v==='__new'){
     const n=(await askText('Name des Kontakts')||'').trim();if(!n)return;
@@ -571,7 +572,7 @@ async function pickContact(){
 function afterSave(p){
   const a=$('after'),c=curContact(),file=p.name+extOf(p);
   a.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Gespeichert</b><button id="afX" style="padding:2px 10px">✕</button></div><div style="color:var(--mut);font-size:13px;margin:4px 0 10px;word-break:break-all">'+esc(file)+' · '+esc(p.album)+'</div><div style="color:var(--mut);font-size:12px;margin-bottom:8px">Im Menü frei wählen: «Bild sichern» (Fotos), Dateien, pCloud, OneDrive …</div><div class="opts"><button class="pri" id="afShare">'+(p.kind==='scan'?'In pCloud sichern':'Auf Handy speichern')+'</button></div>';
-  if(c){const l=document.createElement('a');l.className='bl';l.target='_blank';l.rel='noopener';l.href='https://wa.me/'+waNum(c.p)+'?text='+encodeURIComponent(p.kind==='scan'&&p.folder?'Neues PDF in '+p.folder+': '+file:'Neu gespeichert: '+file+' (Album '+p.album+')');l.textContent='WhatsApp an '+c.n;a.querySelector('.opts').appendChild(l)}
+  if(c){const l=document.createElement('a');l.className='bl';l.target='_blank';l.rel='noopener';l.href='https://wa.me/'+waNum(c.p)+'?text='+encodeURIComponent(p.kind==='scan'&&p.folder?'Neues PDF in '+p.folder+': '+file:'Neu gespeichert: '+file+' (Album '+p.album+')');l.textContent=c.p?'WhatsApp an '+c.n:'WhatsApp: Kontakt wählen';a.querySelector('.opts').appendChild(l)}
   a.classList.add('show');$('afX').onclick=()=>a.classList.remove('show');$('afShare').onclick=()=>shareItem(p);{const d=document.createElement('button');d.textContent='Als Datei laden';d.onclick=()=>dlItem(p);a.querySelector('.opts').appendChild(d)}
   clearTimeout(afterSave.t);if(p.kind!=='scan')afterSave.t=setTimeout(()=>a.classList.remove('show'),20000);
 }
@@ -580,7 +581,7 @@ function notifyAsk(p){
   const c=curContact();if(!c){toast('Gesichert');return}
   const a=$('after'),file=p.name+extOf(p),txt=p.kind==='scan'&&p.folder?'Neues PDF in '+p.folder+': '+file:'Neu gespeichert: '+file+' (Album '+p.album+')';
   a.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>Gesichert. '+esc(c.n)+' informieren?</b><button id="afX2" style="padding:2px 10px">✕</button></div><div style="color:var(--mut);font-size:13px;margin:6px 0 10px;word-break:break-all">'+esc(txt)+'</div><div class="opts"></div>';
-  const l=document.createElement('a');l.className='bl';l.target='_blank';l.rel='noopener';l.href='https://wa.me/'+waNum(c.p)+'?text='+encodeURIComponent(txt);l.textContent='Ja, WhatsApp an '+c.n;
+  const l=document.createElement('a');l.className='bl';l.target='_blank';l.rel='noopener';l.href='https://wa.me/'+waNum(c.p)+'?text='+encodeURIComponent(txt);l.textContent=c.p?'Ja, WhatsApp an '+c.n:'Ja, WhatsApp: Kontakt wählen';
   const n=document.createElement('button');n.textContent='Nein';n.onclick=()=>a.classList.remove('show');l.onclick=()=>setTimeout(()=>a.classList.remove('show'),400);
   a.querySelector('.opts').appendChild(l);a.querySelector('.opts').appendChild(n);a.classList.add('show');$('afX2').onclick=()=>a.classList.remove('show');
   clearTimeout(afterSave.t)}
