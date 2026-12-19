@@ -49,6 +49,7 @@ h1{font-size:20px;margin:0 0 10px}
 </header>
 <div class="actions" id="newAlb" hidden style="padding:0 14px 8px"><input id="newAlbIn" maxlength="24" placeholder="Name des neuen Albums" aria-label="Neues Album" style="flex:1;font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px"><button id="newAlbOk">Hinzufügen</button></div>
 <div class="tiles"><button class="tile" id="tFoto"><b>Foto</b></button><button class="tile" id="tScan"><b>Scanner</b></button></div>
+<button id="btnSet" style="margin:10px 0 0;padding:10px 16px">Einstellungen (Album, Info an …)</button>
 <div class="actions" data-row>
   <button class="big pri" id="btnShoot">Foto aufnehmen</button>
   <button class="big" id="btnPick">Aus Fotos wählen (mehrere)</button>
@@ -150,7 +151,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v14 · Menü per Knopf</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v15 · Einstellungen</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -486,6 +487,7 @@ async function pickAlbum(){
   sv('fc-album',album);updateDock();drawGallery();
 }
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
+$('btnSet').onclick=()=>{started=true;updateDock();renderActions();$('btnSet').hidden=true};
 $('tFoto').onclick=()=>{started=true;type='photo';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
 $('tScan').onclick=()=>{started=true;type='scan';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
 async function pickMode(){const v=await pickWheel('Modus',MODES,mode);if(v){mode=v;sv('fc-mode',v);updateDock();if($('editor').classList.contains('show'))applyMode()}}
