@@ -129,6 +129,7 @@ a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;borde
 .dk b{font-size:14px;font-weight:600}
 #sheet{position:fixed;inset:0;z-index:40;background:#000a;display:none;align-items:flex-end}
 #sheet.show{display:flex}
+#sheet.top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 24px)}#sheet.top .sh{border-radius:18px;margin:0 12px;width:calc(100% - 24px)}
 .sh{width:100%;background:#17171a;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh h3{margin:0 0 4px;text-align:center;font-size:13px;color:var(--mut);font-weight:500}
 .drum{position:relative;height:220px}
@@ -149,7 +150,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v11 · Webling Diagnose</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v12 · Eingabe oben</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -446,7 +447,7 @@ function pickWheel(title,items,cur){return new Promise(res=>{
 function askText(title){return new Promise(res=>{
   const sh=$('sheet'),box=$('shBox');
   box.innerHTML='<h3></h3><input id="shIn" maxlength="24" aria-label="Name" style="width:100%;font:inherit;font-size:18px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div class="actions" style="padding:12px 0 0"><button class="big" id="shNo">Abbrechen</button><button class="big pri" id="shOk">Hinzufügen</button></div>';
-  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse/i.test(title))$('shIn').maxLength=80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';sh.classList.add('show');$('shIn').focus();
+  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse/i.test(title))$('shIn').maxLength=80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';$('shOk').textContent=/betrag/i.test(title)?'OK':'Hinzufügen';sh.classList.toggle('top',/betrag|nummer|name|adresse|key|suchen/i.test(title));sh.classList.add('show');$('shIn').focus();$('shIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('shOk').click()}};
   const close=v=>{sh.classList.remove('show');res(v)};
   $('shOk').onclick=()=>close($('shIn').value.trim());$('shNo').onclick=()=>close(null);sh.onclick=e=>{if(e.target===sh)close(null)};
 })}
