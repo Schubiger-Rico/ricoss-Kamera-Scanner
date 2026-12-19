@@ -148,7 +148,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v7 · Kontakt löschen</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v8 · Webling</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -445,7 +445,7 @@ function pickWheel(title,items,cur){return new Promise(res=>{
 function askText(title){return new Promise(res=>{
   const sh=$('sheet'),box=$('shBox');
   box.innerHTML='<h3></h3><input id="shIn" maxlength="24" aria-label="Name" style="width:100%;font:inherit;font-size:18px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div class="actions" style="padding:12px 0 0"><button class="big" id="shNo">Abbrechen</button><button class="big pri" id="shOk">Hinzufügen</button></div>';
-  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/betrag/i.test(title))$('shIn').inputMode='decimal';sh.classList.add('show');$('shIn').focus();
+  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse/i.test(title))$('shIn').maxLength=80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';sh.classList.add('show');$('shIn').focus();
   const close=v=>{sh.classList.remove('show');res(v)};
   $('shOk').onclick=()=>close($('shIn').value.trim());$('shNo').onclick=()=>close(null);sh.onclick=e=>{if(e.target===sh)close(null)};
 })}
@@ -478,6 +478,7 @@ async function pickAlbum(){
   const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a]),['__new','＋ Neues Album …']],album);if(v===null)return;
   if(v==='__del'){const d=await pickWheel('Welchen Kontakt löschen?',list.map(c=>[c.n,c.n]),list[0].n);if(d===null)return;
     if(!confirm('«'+d+'» löschen?'))return;sv('fc-contacts',JSON.stringify(list.filter(c=>c.n!==d)));if(ls('fc-contactn','')===d)sv('fc-contactn','');toast('Kontakt gelöscht')}
+  else if(v==='__wl'){await weblingPick();return}
   else if(v==='__wa'){const n='In WhatsApp wählen';const l=list.filter(c=>c.n!==n);l.push({n,p:''});sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',n)}
   else if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
   sv('fc-album',album);updateDock();drawGallery();
@@ -559,9 +560,29 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function waNum(p){p=String(p).replace(/\D/g,'').replace(/^00/,'');if(p.startsWith('0'))p='41'+p.slice(1);return p}
 function contacts(){try{return JSON.parse(ls('fc-contacts','[]'))}catch(e){return[]}}
 function curContact(){const n=ls('fc-contactn','');return contacts().find(c=>c.n===n)||null}
+async function weblingPick(){
+  let dom=ls('fc-wldom',''),key=ls('fc-wlkey','');
+  if(!dom){dom=((await askText('Webling-Adresse, z.B. meinverein.webling.ch'))||'').trim().replace(/^https?:\/\//,'').replace(/\/.*$/,'');if(!dom)return;sv('fc-wldom',dom)}
+  if(!key){key=((await askText('Webling API-Key (bleibt nur auf diesem Handy)'))||'').trim();if(!key)return;sv('fc-wlkey',key)}
+  const q=((await askText('Name suchen (Vor- oder Nachname)'))||'').trim().replace(/["`%]/g,'');if(!q)return;
+  try{
+    const f='`Name` LIKE "%'+q+'%" OR `Vorname` LIKE "%'+q+'%"';
+    const r=await fetch('https://'+dom+'/api/1/member?format=full&filter='+encodeURIComponent(f)+'&apikey='+encodeURIComponent(key));
+    if(r.status===401||r.status===403){sv('fc-wlkey','');toast('API-Key ungültig, bitte neu eingeben');return}
+    if(!r.ok)throw new Error(r.status);
+    const arr=await r.json();const res=[];
+    for(const m of (Array.isArray(arr)?arr:[])){const pr=(m&&m.properties)||{};
+      const tel=pr['Mobile']||pr['Mobiltelefon']||pr['Handy']||pr['Natel']||pr['Telefon Mobil']||pr['Mobil']||pr['Telefon']||pr['Telefon privat']||pr['Tel. Mobil']||'';
+      const n=((pr['Vorname']||'')+' '+(pr['Name']||'')).trim();if(n&&waNum(tel).length>=7)res.push({n,p:waNum(tel)})}
+    if(!res.length){toast('Kein Treffer mit Handynummer');return}
+    let c=res[0];
+    if(res.length>1){const v=await pickWheel('Treffer wählen',res.map(x=>[x.n,x.n+' · '+x.p]),res[0].n);if(v===null)return;c=res.find(x=>x.n===v)||res[0]}
+    const l=contacts().filter(x=>x.n!==c.n);l.push(c);sv('fc-contacts',JSON.stringify(l));sv('fc-contactn',c.n);toast('Kontakt «'+c.n+'» aus Webling übernommen');updateDock();
+  }catch(e){toast('Webling nicht erreichbar (Adresse/Key prüfen)')}
+}
 async function pickContact(){
   const list=contacts();
-  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
+  const v=await pickWheel('Nach dem Sichern WhatsApp-Info an',[['','Aus'],...list.map(c=>[c.n,c.n]),['__wa','Kontakt in WhatsApp wählen'],['__wl','Aus Webling suchen …'],...(list.length?[['__del','Kontakt löschen …']]:[]),['__new','＋ Neuer Kontakt …']],ls('fc-contactn',''));
   if(v===null)return;
   if(v==='__new'){
     const n=(await askText('Name des Kontakts')||'').trim();if(!n)return;
