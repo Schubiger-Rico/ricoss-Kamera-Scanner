@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v9</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v10</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -727,6 +727,10 @@ function parseReceipt(t){
   for(const m of t.matchAll(/(?<!\d)(\d{1,2})\s?[.\/-]\s?(\d{1,2})\s?[.\/-]\s?(\d{4}|\d{2})(?!\d)/g)){
     const d=+m[1],mo=+m[2];let y=+m[3];if(y<100)y+=2000;
     if(d>=1&&d<=31&&mo>=1&&mo<=12&&y>=2000&&y<=2099){date=String(y%100).padStart(2,'0')+'.'+String(mo).padStart(2,'0')+'.'+String(d).padStart(2,'0');break}}
+  if(!date){const MN=['januar','februar','märz','maerz','april','mai','juni','juli','august','september','oktober','november','dezember'],MV=[1,2,3,3,4,5,6,7,8,9,10,11,12];
+    for(const m of t.matchAll(/(?<!\d)(\d{1,2})\s?\.?\s?(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\s+(\d{4})(?!\d)/gi)){
+      const d=+m[1],mo=MV[MN.indexOf(m[2].toLowerCase())],y=+m[3];
+      if(d>=1&&d<=31&&mo&&y>=2000&&y<=2099){date=String(y%100).padStart(2,'0')+'.'+String(mo).padStart(2,'0')+'.'+String(d).padStart(2,'0');break}}}
   const num=x=>{const m=x.match(/(\d{1,3}(?:['’.\s]\d{3})+|\d+)[.,](\d{2})(?!\d)/g)||[];return m.map(v=>{const mm=v.match(/(.*)[.,](\d{2})$/);return parseFloat(mm[1].replace(/['’.\s]/g,'')+'.'+mm[2])}).filter(v=>isFinite(v)&&v>0)};
   const lines=t.split(/\n/);let tot=[],all=[];
   for(const l of lines){const n=num(l);if(!n.length)continue;all.push(...n);if(/total|summe|zu zahlen|endbetrag|gesamt|betrag|brutto|rechnungsbetrag|to pay/i.test(l))tot.push(Math.max(...n))}
