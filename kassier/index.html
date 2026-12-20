@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v11</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v12</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -810,7 +810,7 @@ function scanUI(){
     const dl=document.createElement('div');dl.style.cssText='margin-top:8px;color:var(--mut);font-size:12px';dl.textContent='Speichern in:';pn.appendChild(dl);
     {const rr=row();rr.style.marginTop='4px';const cur=ls('fc-scandest','app');[['app','Nur App'],['share','Menü: pCloud, Dateien …'],['file','Als Datei laden']].forEach(([k,l])=>rr.appendChild(btn(l,()=>{sv('fc-scandest',k);scanUI()},cur===k?'on':'')));pn.appendChild(rr)}
     buildScanPdf().catch(()=>{});
-    const oc=sc.ocr||{},inp=(id,ph,v)=>{const i=document.createElement('input');i.id=id;i.placeholder=ph;i.value=v||'';i.style.cssText='flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit';return i};
+    const oc=sc.ocr||{},inp=(id,ph,v)=>{const i=document.createElement('input');i.id=id;i.placeholder=ph;i.value=v||'';i.setAttribute('inputmode','decimal');i.setAttribute('autocomplete','off');i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0);i.style.cssText='flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit';return i};
     const keep=id=>($(id)||{}).value;
     const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;margin-top:8px';
     rw.appendChild(inp('scDate','Datum jj.mm.tt',keep('scDate')||oc.date||''));rw.appendChild(inp('scAmt','Betrag',keep('scAmt')||oc.amt||''));pn.appendChild(rw);
