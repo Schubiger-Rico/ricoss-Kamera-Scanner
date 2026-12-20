@@ -40,7 +40,7 @@ a.bl{border-radius:14px}
 input,select{background:#1a1a1f!important;color:var(--tx)!important;border:1px solid var(--line)!important}
 .empty,.note{color:var(--mut)}
 </style>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data:; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' blob: data: https://api.pcloud.com https://eapi.pcloud.com; font-src 'self' data:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -175,11 +175,12 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v13</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v14</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
   <button class="dk" id="dkMod"><small>MODUS</small><b></b></button>
+  <button class="dk" id="dkPc"><small>PCLOUD</small><b></b></button>
   <button class="dk" id="dkCon"><small>INFO AN</small><b></b></button>
 </nav>
 <div id="sheet"><div class="sh" id="shBox"></div></div>
@@ -203,6 +204,7 @@ let st=defaults(),img=null,tab='Licht',curId=null,curTag='',curMotiv='',filt='Al
 let preset={ev:0,contrast:0,sat:0,iso:2,tm:-7,dof:0};try{Object.assign(preset,JSON.parse(localStorage.getItem('ks:fc-preset')||'{}'))}catch(e){}
 const ls=(k,d)=>{try{return localStorage.getItem('ks:'+k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('ks:'+k,v)}catch(e){}};
 try{if(localStorage.getItem('ks:fc-contactn')===null){localStorage.setItem('ks:fc-contacts',JSON.stringify([{n:'In WhatsApp wählen',p:''}]));localStorage.setItem('ks:fc-contactn','In WhatsApp wählen')}}catch(e){}
+try{const h=location.hash;if(h.indexOf('access_token=')>=0){const q=new URLSearchParams(h.slice(1));if(q.get('access_token')){sv('fc-pctok',q.get('access_token'));sv('fc-pchost',/^e?api\.pcloud\.com$/.test(q.get('hostname')||'')?q.get('hostname'):(q.get('locationid')==='2'?'eapi.pcloud.com':'api.pcloud.com'));window.__pcNew=true}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 let type='scan',mode=ls('fc-mode','auto'),lastL=.45,curL=.45;
 const TYPES=[['photo','Foto'],['video','Video'],['hdr','HDR']];
 const MODES=[['auto','AUTO · Motiv'],['P','P · Programm'],['S','S · Zeit-Vorrang'],['A','A · Tiefenschärfe'],['manual','M · Manuell'],['U1','U1 · Eigene 1'],['U2','U2 · Eigene 2'],['U3','U3 · Eigene 3'],['Sport','Sport'],['Landschaft','Landschaft'],['Nacht','Nacht'],['Porträt','Porträt'],['Essen','Essen'],['Makro','Makro']];
@@ -473,7 +475,7 @@ function pickWheel(title,items,cur){return new Promise(res=>{
 function askText(title){return new Promise(res=>{
   const sh=$('sheet'),box=$('shBox');
   box.innerHTML='<h3></h3><input id="shIn" maxlength="24" aria-label="Name" style="width:100%;font:inherit;font-size:18px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div class="actions" style="padding:12px 0 0"><button class="big" id="shNo">Abbrechen</button><button class="big pri" id="shOk">Hinzufügen</button></div>';
-  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse/i.test(title))$('shIn').maxLength=80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';$('shOk').textContent=/betrag/i.test(title)?'OK':'Hinzufügen';sh.classList.toggle('top',/betrag|nummer|name|adresse|key|suchen/i.test(title));sh.classList.add('show');$('shIn').focus();$('shIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('shOk').click()}};
+  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse|app-id/i.test(title))$('shIn').maxLength=80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';$('shOk').textContent=/betrag/i.test(title)?'OK':'Hinzufügen';sh.classList.toggle('top',/betrag|nummer|name|adresse|key|suchen/i.test(title));sh.classList.add('show');$('shIn').focus();$('shIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('shOk').click()}};
   const close=v=>{sh.classList.remove('show');res(v)};
   $('shOk').onclick=()=>close($('shIn').value.trim());$('shNo').onclick=()=>close(null);sh.onclick=e=>{if(e.target===sh)close(null)};
 })}
@@ -488,12 +490,36 @@ function buildHome(){
   document.querySelector('section.preset').hidden=!keys.length||type!=='photo';
   refreshHome=makeWheels($('hrd'),$('hwh'),()=>P(),()=>{},savePreset,keys);
 }
+/* ---------- pCloud direkt ---------- */
+const pcHost=()=>ls('fc-pchost','api.pcloud.com'),pcTok=()=>ls('fc-pctok','');
+async function pcGet(m,params){const u=new URL('https://'+pcHost()+'/'+m);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',pcTok());const r=await fetch(u,{referrerPolicy:'no-referrer'});const j=await r.json();if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
+async function pcUpload(o){const fid=ls('fc-pcfolder','');if(!pcTok()||fid==='')throw new Error('pCloud nicht eingerichtet');
+  const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');
+  const u=new URL('https://'+pcHost()+'/uploadfile');u.searchParams.set('folderid',fid);u.searchParams.set('nopartial','1');u.searchParams.set('renameifexists','1');u.searchParams.set('access_token',pcTok());
+  const r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer'});const j=await r.json();
+  if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
+async function pcFolder(){let id=0;const stack=[];
+  for(;;){let j;try{j=await pcGet('listfolder',{folderid:id,nofiles:1})}catch(e){toast('pCloud: '+e.message);return}
+    const subs=(j.metadata.contents||[]).filter(c=>c.isfolder),nm=id===0?'pCloud':j.metadata.name;
+    const v=await pickWheel(nm,[['__sel','✓ Diesen Ordner wählen'],...(stack.length?[['__up','↑ Zurück']]:[]),...subs.map(c=>['f'+c.folderid,c.name])],'__sel');
+    if(v===null||v===undefined)return;
+    if(v==='__sel'){sv('fc-pcfolder',String(id));sv('fc-pcfname',nm);sv('fc-scandest','pcloud');updateDock();toast('Ordner: '+nm);return}
+    if(v==='__up')id=stack.pop();else{stack.push(id);id=+v.slice(1)}}}
+async function pcMenu(){
+  const hasId=!!ls('fc-pcid',''),hasTok=!!pcTok();
+  const items=hasTok?[['__fol','Ordner wählen'],['__con','Neu verbinden'],['__off','Trennen'],['__id','App-ID ändern']]:hasId?[['__con','Mit pCloud verbinden'],['__id','App-ID ändern']]:[['__id','App-ID eingeben']];
+  const v=await pickWheel('pCloud direkt speichern',items,items[0][0]);if(!v)return;
+  if(v==='__id'){const x=await askText('pCloud App-ID eingeben');if(x){sv('fc-pcid',x.replace(/[^A-Za-z0-9_-]/g,''));updateDock();toast('App-ID gespeichert. Jetzt verbinden.')}}
+  else if(v==='__con'){const id=ls('fc-pcid','');if(!id){toast('Zuerst App-ID eingeben');return}location.href='https://my.pcloud.com/oauth2/authorize?client_id='+encodeURIComponent(id)+'&response_type=token&redirect_uri='+encodeURIComponent(location.origin+location.pathname)}
+  else if(v==='__off'){['fc-pctok','fc-pchost','fc-pcfolder','fc-pcfname'].forEach(k=>{try{localStorage.removeItem('ks:'+k)}catch(e){}});if(ls('fc-scandest','app')==='pcloud')sv('fc-scandest','app');updateDock();toast('pCloud getrennt')}
+  else if(v==='__fol')pcFolder()}
 function updateDock(){
   buildHome();
   $('dkAlb').querySelector('b').textContent=album;
   $('dkTyp').querySelector('b').textContent=(TYPES.find(t=>t[0]===type)||TYPES[0])[1];
   $('dkMod').querySelector('b').textContent=modeLabel(mode);
   $('dkCon').querySelector('b').textContent=curContact()?curContact().n:'Aus';
+  $('dkPc').querySelector('b').textContent=!ls('fc-pcid','')?'Einrichten':!pcTok()?'Verbinden':ls('fc-pcfolder','')===''?'Ordner wählen':ls('fc-pcfname','pCloud');
   {const only=type==='scan';['dkAlb','dkTyp','dkMod'].forEach(i=>$(i).hidden=only)}
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
@@ -513,7 +539,7 @@ $('btnSet').onclick=()=>{started=true;updateDock();renderActions();$('btnSet').h
 $('tFoto').onclick=()=>{started=true;type='photo';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
 $('tScan').onclick=()=>{started=true;type='scan';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
 async function pickMode(){const v=await pickWheel('Modus',MODES,mode);if(v){mode=v;sv('fc-mode',v);updateDock();if($('editor').classList.contains('show'))applyMode()}}
-$('dkCon').onclick=pickContact;$('dkAlb').onclick=pickAlbum;$('dkTyp').onclick=pickType;$('dkMod').onclick=pickMode;$('eMode').onclick=pickMode;
+$('dkCon').onclick=pickContact;$('dkPc').onclick=pcMenu;$('dkAlb').onclick=pickAlbum;$('dkTyp').onclick=pickType;$('dkMod').onclick=pickMode;$('eMode').onclick=pickMode;
 function buildEditorWheels(){
   $('rdout').innerHTML='';$('wheels').innerHTML='';
   const keys=modeKeys();
@@ -808,7 +834,7 @@ function scanUI(){
   }else{
     drawOverlay();hint('Seite hinzugefügt. Weitere Seite scannen oder als PDF sichern.');
     const dl=document.createElement('div');dl.style.cssText='margin-top:8px;color:var(--mut);font-size:12px';dl.textContent='Speichern in:';pn.appendChild(dl);
-    {const rr=row();rr.style.marginTop='4px';const cur=ls('fc-scandest','app');[['app','Nur App'],['share','Menü: pCloud, Dateien …'],['file','Als Datei laden']].forEach(([k,l])=>rr.appendChild(btn(l,()=>{sv('fc-scandest',k);scanUI()},cur===k?'on':'')));pn.appendChild(rr)}
+    {const rr=row();rr.style.marginTop='4px';const cur=ls('fc-scandest','app');[['app','Nur App'],['pcloud','Direkt in pCloud'],['share','Menü: pCloud, Dateien …'],['file','Als Datei laden']].forEach(([k,l])=>rr.appendChild(btn(l,()=>{sv('fc-scandest',k);scanUI()},cur===k?'on':'')));pn.appendChild(rr)}
     buildScanPdf().catch(()=>{});
     const oc=sc.ocr||{},inp=(id,ph,v)=>{const i=document.createElement('input');i.id=id;i.placeholder=ph;i.value=v||'';i.setAttribute('inputmode','decimal');i.setAttribute('autocomplete','off');i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0);i.style.cssText='flex:1;min-width:0;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit';return i};
     const keep=id=>($(id)||{}).value;
@@ -835,7 +861,9 @@ async function scanSave(){
   const o={id:t+'-'+Math.random().toString(36).slice(2,6),album:alb,blob:thumb,pdf,date:t,kind:'scan',tag:'Scan',motiv:'Dokument',pages:pgs.length,folder:fol,name:await scanName(alb,t)};
   await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.pdfCache=null;$('scanner').classList.remove('show');
   
-  drawGallery();toast(dest==='share'?'Gesichert. Jetzt unten auf «In pCloud sichern» tippen':'PDF gesichert in «'+alb+'»');afterSave(o);
+  drawGallery();
+  if(dest==='pcloud'){toast('Lade zu pCloud hoch …');try{await pcUpload(o);toast('In pCloud gespeichert: '+ls('fc-pcfname','pCloud'));notifyAsk(o);return}catch(e){toast('pCloud: '+e.message);afterSave(o);return}}
+  toast(dest==='share'?'Gesichert. Jetzt unten auf «In pCloud sichern» tippen':'PDF gesichert in «'+alb+'»');afterSave(o);
 }
 async function buildScanPdf(){
   const key=sc.pages.map(p=>p.c);
@@ -848,6 +876,7 @@ $('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;$('scanner').classList.remove('
 $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
 updateDock();renderActions();
+if(window.__pcNew)setTimeout(()=>{toast('pCloud verbunden. Ordner wählen');pcFolder()},700);
 openDB().then(()=>{drawFilters();drawAlbums();drawGallery()});
 </script>
 </body>
