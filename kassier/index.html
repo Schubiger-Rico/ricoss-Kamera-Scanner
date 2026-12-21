@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v16</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v17</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -492,14 +492,14 @@ function buildHome(){
 }
 /* ---------- pCloud direkt ---------- */
 const pcHost=()=>ls('fc-pchost','api.pcloud.com'),pcTok=()=>ls('fc-pctok','');
-async function pcGet(m,params){const u=new URL('https://'+pcHost()+'/'+m);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',pcTok());const r=await fetch(u,{referrerPolicy:'no-referrer'});const j=await r.json();if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
+async function pcGet(m,params){const u=new URL('https://'+pcHost()+'/'+m);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',pcTok());const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r,j;try{r=await fetch(u,{referrerPolicy:'no-referrer',signal:ac.signal});j=await r.json()}catch(e){throw new Error(e&&e.name==='AbortError'?'Keine Antwort von pCloud (Zeitüberschreitung)':'Verbindung zu pCloud fehlgeschlagen ('+(e&&e.message||e)+')')}finally{clearTimeout(tm)}if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
 async function pcUpload(o){const fid=ls('fc-pcfolder','');if(!pcTok()||fid==='')throw new Error('pCloud nicht eingerichtet');
   const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');
   const u=new URL('https://'+pcHost()+'/uploadfile');u.searchParams.set('folderid',fid);u.searchParams.set('nopartial','1');u.searchParams.set('renameifexists','1');u.searchParams.set('access_token',pcTok());
   const r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer'});const j=await r.json();
   if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
 async function pcFolder(){let id=0;const stack=[];
-  for(;;){let j;try{j=await pcGet('listfolder',{folderid:id,nofiles:1})}catch(e){alert('pCloud-Ordner konnten nicht geladen werden:\n'+(e&&e.message||e)+'\nServer: '+pcHost());return}
+  for(;;){let j;toast('Lade pCloud-Ordner …');try{j=await pcGet('listfolder',{folderid:id,nofiles:1})}catch(e){alert('pCloud-Ordner konnten nicht geladen werden:\n'+(e&&e.message||e)+'\nServer: '+pcHost());return}
     if(!j||!j.metadata){alert('pCloud: leere Antwort');return}
     const subs=(j.metadata.contents||[]).filter(c=>c.isfolder),nm=id===0?'pCloud':j.metadata.name;
     const v=await pickWheel(nm,[['__sel','✓ Diesen Ordner wählen'],...(stack.length?[['__up','↑ Zurück']]:[]),...subs.map(c=>['f'+c.folderid,c.name])],'__sel');
