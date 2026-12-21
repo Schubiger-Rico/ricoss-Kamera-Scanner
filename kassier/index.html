@@ -135,6 +135,7 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 .tile{flex:1;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
 .tile b{display:block;font-size:18px}.tile small{color:var(--mut)}
 .tile{border:1.5px solid #d7141a88!important;color:var(--ac);background:#d7141a12!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#fff;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#fff}
+#scanner.typing .stage{display:none}
 #scanner{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:12}
 #scanner.show{display:flex}
 #scOv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -177,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v35</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v36</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -887,7 +888,7 @@ pn.appendChild(r2);
       const fd=sc.fd||{},dv=(fd.d!==undefined?fd.d:(oc.date||'')).split('.'),av=(fd.a!==undefined?fd.a:(oc.amt||'')).split('.');
       const hD=hid('scDate',fd.d!==undefined?fd.d:(oc.date||'')),hA=hid('scAmt',fd.a!==undefined?fd.a:(oc.amt||''));
       const st=document.createElement('div');st.style.cssText='color:var(--mut);font-size:13px;margin-top:8px;min-height:16px;text-align:center';
-      const fld=(lab,ph,val,ml)=>{const w=document.createElement('label');w.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);text-align:center';const i=document.createElement('button');let v='';Object.defineProperty(i,'value',{get:()=>v,set:x=>{v=String(x||'');i.textContent=v||ph;i.style.setProperty('color',v?'#f4f4f6':'#8e8e98','important')}});i.value=val||'';i.style.cssText='width:100%;padding:16px 4px;border-radius:12px;font-size:22px;font-weight:700;text-align:center';i.style.setProperty('background','#1a1a1f','important');w.append(lab,i);return [w,i]};
+      const fld=(lab,ph,val,ml)=>{const w=document.createElement('label');w.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);text-align:center';const i=document.createElement('input');i.placeholder=ph;i.value=val||'';i.maxLength=ml;i.setAttribute('inputmode','numeric');i.setAttribute('pattern','[0-9]*');i.setAttribute('autocomplete','off');i.addEventListener('input',()=>{const c=i.value.replace(/[^0-9]/g,'');if(c!==i.value)i.value=c});i.style.cssText='width:100%;padding:16px 4px;border-radius:12px;font-size:22px;font-weight:700;text-align:center;font-family:inherit';w.append(lab,i);return [w,i]};
       const pad=v=>v.length===1?'0'+v:v,dg=v=>String(v||'').replace(/[^0-9]/g,'');
       const lbl=(t)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='margin-top:14px;font-size:14px;font-weight:700;color:var(--tx)';return d};
       const [wT,iT]=fld('Tag','TT',dg(dv[2]),2),[wM,iM]=fld('Monat','MM',dg(dv[1]),2),[wJ,iJ]=fld('Jahr','JJ',dg(dv[0]),2);
@@ -895,10 +896,13 @@ pn.appendChild(r2);
       const upd=()=>{const t=dg(iT.value),m=dg(iM.value),j=dg(iJ.value);hD.value=(t||m||j)?[pad(j),pad(m),pad(t)].join('.'):'';
         const f=dg(iF.value),r=dg(iR.value);hA.value=(f||r)?((f||'0')+'.'+(r?pad(r):'00')):'';
         sc.fd={d:hD.value,a:hA.value};st.textContent='Name: '+(hD.value||todayJMT(Date.now()))+(hA.value?'-'+hA.value:'')+'.pdf'};
-      const flds=[iT,iM,iJ,iF,iR];let goBtn=null;
-      const refresh=()=>{const act=flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
-      const LAB=['Tag (2 Ziffern)','Monat (2 Ziffern)','Jahr (2 Ziffern, z.B. 26)','Franken (Fr.)','Rappen (Rp.), leer = 00'],ML=[2,2,2,6,2];
-      flds.forEach((f,k)=>{f.onclick=async()=>{for(let n=k;n<flds.length;n++){const v=await askNum(LAB[n],ML[n],flds[n].value);if(v===null)break;flds[n].value=v;sc.userEdit=true;upd();refresh();if(n+1>=flds.length||flds[n+1].value)break}}});
+      const flds=[iT,iM,iJ,iF,iR];let goBtn=null,foc=null;
+      const refresh=()=>{const act=foc||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
+      [[iT,iM],[iM,iJ]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
+      [iJ,iR].forEach(i=>i.addEventListener('input',()=>{if(dg(i.value).length>=2)i.blur()}));
+      flds.forEach(i=>{i.addEventListener('input',()=>{sc.userEdit=true;upd();refresh()});
+        i.addEventListener('focus',()=>{foc=i;$('scanner').classList.add('typing');refresh();try{i.select()}catch(e){}});
+        i.addEventListener('blur',()=>{foc=null;setTimeout(()=>{refresh();if(!foc)$('scanner').classList.remove('typing')},250)})});
       sc.ui={fill:()=>{const o=sc.ocr||{};if(o.state==='ok'&&!sc.userEdit){const d=(o.date||'').split('.'),a=(o.amt||'').split('.');iT.value=dg(d[2]);iM.value=dg(d[1]);iJ.value=dg(d[0]);iF.value=dg(a[0]);iR.value=dg(a[1])}upd();if(o.state==='fail')st.textContent='Nicht lesbar: bitte von Hand eintragen.';refresh()}};
       const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px;margin-top:6px';r1.append(wT,wM,wJ);
       const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px;margin-top:6px';r2.append(wF,wR);
