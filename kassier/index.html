@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v20</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v21</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -512,9 +512,15 @@ async function pcFolder(){let id=0;const stack=[];
     if(v==='__sel'){sv('fc-pcfolder',String(id));sv('fc-pcfname',nm);sv('fc-scandest','pcloud');updateDock();toast('Ordner: '+nm);return}
     if(v==='__up')id=stack.pop();else{stack.push(id);id=+v.slice(1)}}}
 async function pcAutoFind(){toast('Suche Ordner «'+PC_DEFAULT+'» …');
-  try{const j=await pcGet('listfolder',{folderid:0,recursive:1,nofiles:1},60000);const want=PC_DEFAULT.toLowerCase();let hit=null,part=null;
-    (function walk(list){for(const c of (list||[])){if(hit)return;if(!c.isfolder)continue;const nm=(c.name||'').trim().toLowerCase();if(nm===want){hit=c;return}if(!part&&nm.startsWith('2.3.4'))part=c;walk(c.contents)}})(j.metadata&&j.metadata.contents);
-    const c=hit||part;if(c){sv('fc-pcfolder',String(c.folderid));sv('fc-pcfname',c.name);sv('fc-scandest','pcloud');updateDock();toast('Ordner «'+c.name+'» ist Standard');return true}}
+  const want=PC_DEFAULT.toLowerCase();let lvl=[0],part=null,calls=0;
+  try{for(let d=0;d<8&&lvl.length&&calls<500;d++){const next=[];
+    for(let i=0;i<lvl.length;i+=6){const batch=lvl.slice(i,i+6);calls+=batch.length;
+      const res=await Promise.all(batch.map(id=>pcGet('listfolder',{folderid:id,nofiles:1},30000)));
+      for(const j of res)for(const c of ((j.metadata&&j.metadata.contents)||[])){if(!c.isfolder)continue;const nm=(c.name||'').trim().toLowerCase();
+        if(nm===want){sv('fc-pcfolder',String(c.folderid));sv('fc-pcfname',c.name);sv('fc-scandest','pcloud');updateDock();toast('Ordner «'+c.name+'» ist Standard');return true}
+        if(!part&&nm.startsWith('2.3.4'))part=c;next.push(c.folderid)}}
+    lvl=next}
+    if(part){sv('fc-pcfolder',String(part.folderid));sv('fc-pcfname',part.name);sv('fc-scandest','pcloud');updateDock();toast('Ordner «'+part.name+'» ist Standard');return true}}
   catch(e){alert('Ordner-Suche fehlgeschlagen:\n'+(e&&e.message||e));return false}
   return false}
 async function pcMenu(){
