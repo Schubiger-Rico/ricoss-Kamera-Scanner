@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v21</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v22</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -901,8 +901,33 @@ $('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;$('scanner').classList.remove('
 $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
 updateDock();renderActions();
-if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAutoFind())){toast('Ordner nicht gefunden. Bitte wählen');pcFolder()}},700);
+if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAutoFind())){toast('Ordner nicht gefunden. Bitte wählen');await pcFolder()}onbShow()},700);
+
+/* Erste Schritte */
+function onbSet(v){sv('fc-onb',v)}
+function onbClose(){const e=document.getElementById('onb');if(e)e.remove()}
+function onbShow(){
+  let st=ls('fc-onb','');if(st==='done')return;
+  if(st===''&&(pcTok()||ls('fc-pclink','')||ls('fc-pcfolder',''))){onbSet('done');return}
+  if(st===''||st==='1')st='2';
+  const steps={
+   '1':{k:'Willkommen',t:'Kassier Scanner',p:'In 3 kurzen Schritten bist du startklar. Es dauert etwa eine Minute.',b:'Los geht’s',go:()=>{onbSet('2');onbShow()}},
+   '2':{k:'Schritt 1 von 3',t:'pCloud verbinden',p:'Du meldest dich bei pCloud an. Danach sucht die App den Ordner «'+PC_DEFAULT+'» selbst und speichert dort alle Rechnungen.',b:'Mit pCloud verbinden',go:()=>{onbSet('3');onbClose();location.href='https://my.pcloud.com/oauth2/authorize?client_id='+encodeURIComponent(ls('fc-pcid','')||PC_APPID)+'&response_type=token&redirect_uri='+encodeURIComponent(location.origin+location.pathname)},skip:()=>{onbSet('3');onbShow()}},
+   '3':{k:'Schritt 2 von 3',t:'Info per WhatsApp',p:(pcTok()&&ls('fc-pcfolder','')!==''?'✓ pCloud ist verbunden. Ordner: '+ls('fc-pcfname','pCloud')+'.\n\n':'')+'Nach dem Speichern kann die App eine WhatsApp-Nachricht an eine Person vorbereiten. Wähle diese Person jetzt aus. Das kannst du später unten ändern.',b:'Kontakt wählen',go:async()=>{await pickContact();onbSet('4');onbShow()},skip:()=>{onbSet('4');onbShow()}},
+   '4':{k:'Schritt 3 von 3',t:'Rechnung scannen',p:'Lege die Rechnung flach auf einen dunklen Tisch. Tippe auf «Scanner» und fotografiere sie. Dann Datum und Betrag prüfen und auf «PDF sichern» tippen.',b:'Jetzt scannen',go:()=>{onbSet('done');onbClose();const t=$('tScan');if(t)t.click()},skip:()=>{onbSet('done');onbClose()},skipT:'Später'}
+  }[st];if(!steps){onbSet('done');return}
+  onbClose();const d=document.createElement('div');d.id='onb';
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:#0e0e11f2;display:flex;align-items:center;justify-content:center;padding:22px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)';
+  const c=document.createElement('div');c.style.cssText='width:100%;max-width:380px;background:#1a1a1f;border:1px solid #2b2b32;border-radius:22px;padding:22px 20px;box-shadow:0 20px 60px #000a';
+  const kk=document.createElement('div');kk.textContent=steps.k;kk.style.cssText='font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ff3b42;font-weight:700';
+  const h=document.createElement('div');h.textContent=steps.t;h.style.cssText='font-size:26px;font-weight:800;margin:6px 0 10px';
+  const pp=document.createElement('div');pp.textContent=steps.p;pp.style.cssText='font-size:16px;line-height:1.45;color:#c9c9d0;white-space:pre-line;margin-bottom:20px';
+  const b=document.createElement('button');b.textContent=steps.b;b.className='pri';b.style.cssText='width:100%;padding:16px;font-size:17px;border-radius:16px';b.onclick=steps.go;
+  c.append(kk,h,pp,b);
+  if(steps.skip){const sk=document.createElement('button');sk.textContent=steps.skipT||'Überspringen';sk.style.cssText='width:100%;padding:13px;font-size:15px;margin-top:10px';sk.onclick=steps.skip;c.append(sk)}
+  d.append(c);document.body.append(d)}
 openDB().then(()=>{drawFilters();drawAlbums();drawGallery()});
+if(!window.__pcNew)setTimeout(onbShow,500);
 </script>
 </body>
 </html>
