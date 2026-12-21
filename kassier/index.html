@@ -177,7 +177,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v31</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v32</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -886,7 +886,7 @@ pn.appendChild(r2);
         const f=dg(iF.value),r=dg(iR.value);hA.value=(f||r)?((f||'0')+'.'+(r?pad(r):'00')):'';
         sc.fd={d:hD.value,a:hA.value};st.textContent='Name: '+(hD.value||todayJMT(Date.now()))+(hA.value?'-'+hA.value:'')+'.pdf'};
       const flds=[iT,iM,iJ,iF,iR];let foc=null,goBtn=null;
-      const refresh=()=>{const act=foc||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.borderColor=on?'#ff3b42':'var(--line)';i.style.boxShadow=on?'0 0 0 3px #ff3b4244':'none'})};
+      const refresh=()=>{const act=foc||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
       [[iT,iM],[iM,iJ],[iJ,iF]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
       iR.addEventListener('input',()=>{if(dg(iR.value).length>=2)iR.blur()});
       flds.forEach(i=>{i.addEventListener('input',()=>{sc.userEdit=true;upd();refresh()});i.addEventListener('focus',()=>{foc=i;refresh()});i.addEventListener('blur',()=>{foc=null;setTimeout(refresh,0)})});
@@ -895,7 +895,7 @@ pn.appendChild(r2);
       const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px;margin-top:6px';r2.append(wF,wR);
       pn.append(lbl('Datum'),r1,lbl('Betrag'),r2,st);upd();
       if(!sc.ocr||oc.state==='run')st.textContent='Datum und Betrag werden gelesen …';
-      refresh();if(!sc.userEdit)setTimeout(()=>{const f=flds.find(i=>!i.value);if(f&&$('scDate')&&document.activeElement===document.body)f.focus()},120);
+      refresh();
       if(!sc.ocr)setTimeout(scanOcr,50);
       const fi=document.createElement('input');fi.id='scFolder';fi.type='hidden';fi.value=ls('fc-scanfolder','')||(ls('fc-pcfname','')&&ls('fc-scandest','app')==='pcloud'?ls('fc-pcfname',''):'');pn.appendChild(fi);
       goBtn=big('PDF sichern',scanSave,'');pn.appendChild(goBtn);refresh();
