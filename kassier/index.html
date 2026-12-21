@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v26</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v27</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -855,7 +855,7 @@ function scanUI(){
     const r2=row();r2.appendChild(btn('Drehen ↻',()=>{sc.flatRaw=rot90(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Kopfüber ⟳',()=>{sc.flatRaw=rot180(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Ecken ändern',()=>{sc.step='crop';const cv2=$('scCv');cv2.width=sc.cw;cv2.height=sc.ch;scanUI()}));
-    r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';sc.det=false;sc.fd=null;scanUI()}},'pri'));pn.appendChild(r2);
+    r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';sc.det=true;sc.more=false;sc.fd=null;scanUI()}},'pri'));pn.appendChild(r2);
   }else{
     drawOverlay();hint('');
     buildScanPdf().catch(()=>{});
@@ -887,10 +887,12 @@ function scanUI(){
       if(oc.state==='run')st.textContent='Datum und Betrag werden gelesen …';
       if(!sc.ocr)setTimeout(scanOcr,50);
       const fi=document.createElement('input');fi.id='scFolder';fi.type='hidden';fi.value=ls('fc-scanfolder','')||(ls('fc-pcfname','')&&ls('fc-scandest','app')==='pcloud'?ls('fc-pcfname',''):'');pn.appendChild(fi);
-      pn.appendChild(big('PDF sichern',scanSave,'pri'));
+      const q2=document.createElement('div');q2.textContent='Weitere Seite scannen?';q2.style.cssText='margin-top:18px;font-size:20px;font-weight:800;text-align:center';pn.appendChild(q2);
+      const sw=document.createElement('div');sw.style.cssText='display:flex;gap:10px;margin-top:10px';
+      [[true,'Ja'],[false,'Nein']].forEach(([v,l])=>{const b=btn(l,()=>{sc.more=v;scanUI()},!!sc.more===v?'on':'');b.style.cssText='flex:1;padding:16px 10px;font-size:20px;font-weight:800;border-radius:16px';sw.appendChild(b)});pn.appendChild(sw);
+      pn.appendChild(big(sc.more?'Nächste Seite scannen':'PDF sichern',sc.more?()=>$('inScanAdd').click():scanSave,'pri'));
       const DN={app:'Nur App',pcloud:'Direkt in pCloud',share:'Menü: pCloud, Dateien …',file:'Als Datei laden'};
       const dd=btn('Speichern in: '+(DN[ls('fc-scandest','app')]||'Nur App')+'  ›',async()=>{const v=await pickWheel('Speichern in',Object.entries(DN),ls('fc-scandest','app'));if(v){sv('fc-scandest',v);scanUI()}});dd.style.cssText='width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:500';pn.appendChild(dd);
-      const bk=btn('‹ Zurück',()=>{sc.det=false;scanUI()});bk.style.cssText='width:100%;margin-top:8px;padding:12px;font-size:14px;font-weight:500';pn.appendChild(bk);
     }
   }
   if(sc.pages.length){const th=document.createElement('div');th.id='scThumbs';sc.pages.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img');im.src=p.c.toDataURL('image/jpeg',.5);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{sc.pages.splice(i,1);scanUI()};d.appendChild(im);d.appendChild(x);th.appendChild(d)});pn.appendChild(th)}
