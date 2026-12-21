@@ -177,7 +177,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v33</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v34</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -918,6 +918,7 @@ async function scanName(alb,t){
   const used=new Set((await dbAll()).filter(x=>x.album===alb).map(x=>x.name));let n=base,i=2;while(used.has(n))n=base+' ('+i++ +')';return n}
 async function scanSave(){
   if(sc.step==='after'&&sc.ocr&&sc.ocr.state==='run'){toast('Betrag wird noch gelesen …');for(let k=0;k<120&&sc.ocr&&sc.ocr.state==='run';k++)await new Promise(r=>setTimeout(r,250))}
+  {const dd=$('scDate');if(dd&&!dd.value){const t=new Date(),defs=[String(t.getDate()).padStart(2,'0'),String(t.getMonth()+1).padStart(2,'0'),String(t.getFullYear()%100).padStart(2,'0')],labs=['Datum: Tag','Datum: Monat','Datum: Jahr (2 Ziffern)'],out=[];for(let i=0;i<3;i++){const v=await askNum(labs[i],2,defs[i]);if(v===null)return;out.push(v.padStart(2,'0'))}dd.value=out[2]+'.'+out[1]+'.'+out[0]}}
   let amtAsk=null;{const am=$('scAmt');if(!am||!am.value.trim()){const v=await askText('Betrag eingeben, z.B. 127.50 (leer = ohne Betrag)');if(v===null||v===undefined)return;amtAsk=String(v).trim().replace(',','.');if(am)am.value=amtAsk}}
   if(sc.step==='enhance'&&sc.flat)sc.pages.push({c:sc.flat});
   if(!sc.pages.length){toast('Noch keine Seite');return}
