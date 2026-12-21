@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v18</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v19</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -492,6 +492,7 @@ function buildHome(){
   refreshHome=makeWheels($('hrd'),$('hwh'),()=>P(),()=>{},savePreset,keys);
 }
 /* ---------- pCloud direkt ---------- */
+const PC_APPID='HMBP0f2O7r8',PC_DEFAULT='2.3.4 Rechnung bezahlen';
 const pcHost=()=>ls('fc-pchost','api.pcloud.com'),pcTok=()=>ls('fc-pctok','');
 async function pcGet(m,params){const u=new URL('https://'+pcHost()+'/'+m);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',pcTok());const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r,j;try{r=await fetch(u,{referrerPolicy:'no-referrer',signal:ac.signal});j=await r.json()}catch(e){throw new Error(e&&e.name==='AbortError'?'Keine Antwort von pCloud (Zeitüberschreitung)':'Verbindung zu pCloud fehlgeschlagen ('+(e&&e.message||e)+')')}finally{clearTimeout(tm)}if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
 async function pcUploadLink(o,code){let last='';for(const h of ['eapi.pcloud.com','api.pcloud.com']){try{const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');const u=new URL('https://'+h+'/uploadtolink');u.searchParams.set('code',code);u.searchParams.set('nopartial','1');
@@ -510,12 +511,15 @@ async function pcFolder(){let id=0;const stack=[];
     if(v===null||v===undefined)return;
     if(v==='__sel'){sv('fc-pcfolder',String(id));sv('fc-pcfname',nm);sv('fc-scandest','pcloud');updateDock();toast('Ordner: '+nm);return}
     if(v==='__up')id=stack.pop();else{stack.push(id);id=+v.slice(1)}}}
+async function pcAutoFind(){toast('Suche Ordner «'+PC_DEFAULT+'» …');const q=[[0,0]];let n=0;
+  try{while(q.length&&n<80){const [id,d]=q.shift();n++;const j=await pcGet('listfolder',{folderid:id,nofiles:1});for(const c of (j.metadata.contents||[])){if(!c.isfolder)continue;if(c.name===PC_DEFAULT){sv('fc-pcfolder',String(c.folderid));sv('fc-pcfname',c.name);sv('fc-scandest','pcloud');updateDock();toast('Ordner «'+c.name+'» ist Standard');return true}if(d<4)q.push([c.folderid,d+1])}}}catch(e){alert('Ordner-Suche fehlgeschlagen:\n'+(e&&e.message||e));return false}
+  return false}
 async function pcMenu(){
-  const hasId=!!ls('fc-pcid',''),hasTok=!!pcTok(),hasLk=!!ls('fc-pclink','');
+  const hasId=!!(ls('fc-pcid','')||PC_APPID),hasTok=!!pcTok(),hasLk=!!ls('fc-pclink','');
   const items=hasLk?[['__share','Einrichtungslink teilen'],['__lkoff','Upload-Link entfernen']]:hasTok?[['__lnk','Upload-Link eintragen'],['__fol','Ordner wählen'],['__con','Neu verbinden'],['__off','Trennen'],['__id','App-ID ändern']]:hasId?[['__con','Mit pCloud verbinden'],['__id','App-ID ändern']]:[['__id','App-ID eingeben']];
   const v=await pickWheel('pCloud direkt speichern',items,items[0][0]);if(!v)return;
   if(v==='__id'){const x=await askText('pCloud App-ID eingeben');if(x){sv('fc-pcid',x.replace(/[^A-Za-z0-9_-]/g,''));updateDock();toast('App-ID gespeichert. Jetzt verbinden.')}}
-  else if(v==='__con'){const id=ls('fc-pcid','');if(!id){toast('Zuerst App-ID eingeben');return}location.href='https://my.pcloud.com/oauth2/authorize?client_id='+encodeURIComponent(id)+'&response_type=token&redirect_uri='+encodeURIComponent(location.origin+location.pathname)}
+  else if(v==='__con'){const id=(ls('fc-pcid','')||PC_APPID);if(!id){toast('Zuerst App-ID eingeben');return}location.href='https://my.pcloud.com/oauth2/authorize?client_id='+encodeURIComponent(id)+'&response_type=token&redirect_uri='+encodeURIComponent(location.origin+location.pathname)}
   else if(v==='__off'){['fc-pctok','fc-pchost','fc-pcfolder','fc-pcfname'].forEach(k=>{try{localStorage.removeItem('ks:'+k)}catch(e){}});if(ls('fc-scandest','app')==='pcloud')sv('fc-scandest','app');updateDock();toast('pCloud getrennt')}
   else if(v==='__fol')pcFolder()
   else if(v==='__lnk'){const x=await askText('Upload-Link von pCloud einfügen');const m=x&&x.match(/code=([A-Za-z0-9]+)/)||x&&x.match(/^([A-Za-z0-9]{20,})$/);if(!m){if(x)alert('Im Link wurde kein Code gefunden. Bitte den Upload-Link aus pCloud komplett einfügen.');return}
@@ -531,7 +535,7 @@ function updateDock(){
   $('dkTyp').querySelector('b').textContent=(TYPES.find(t=>t[0]===type)||TYPES[0])[1];
   $('dkMod').querySelector('b').textContent=modeLabel(mode);
   $('dkCon').querySelector('b').textContent=curContact()?curContact().n:'Aus';
-  $('dkPc').querySelector('b').textContent=ls('fc-pclink','')?ls('fc-pcfname','Verein'):!ls('fc-pcid','')?'Einrichten':!pcTok()?'Verbinden':ls('fc-pcfolder','')===''?'Ordner wählen':ls('fc-pcfname','pCloud');
+  $('dkPc').querySelector('b').textContent=ls('fc-pclink','')?ls('fc-pcfname','Verein'):!(ls('fc-pcid','')||PC_APPID)?'Einrichten':!pcTok()?'Verbinden':ls('fc-pcfolder','')===''?'Ordner wählen':ls('fc-pcfname','pCloud');
   {const only=type==='scan';['dkAlb','dkTyp','dkMod'].forEach(i=>$(i).hidden=only)}
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
@@ -888,7 +892,7 @@ $('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;$('scanner').classList.remove('
 $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
 updateDock();renderActions();
-if(window.__pcNew)setTimeout(()=>{toast('pCloud verbunden. Ordner wählen');pcFolder()},700);
+if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAutoFind())){toast('Ordner nicht gefunden. Bitte wählen');pcFolder()}},700);
 openDB().then(()=>{drawFilters();drawAlbums();drawGallery()});
 </script>
 </body>
