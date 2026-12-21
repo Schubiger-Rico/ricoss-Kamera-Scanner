@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v17</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v18</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -204,6 +204,7 @@ let st=defaults(),img=null,tab='Licht',curId=null,curTag='',curMotiv='',filt='Al
 let preset={ev:0,contrast:0,sat:0,iso:2,tm:-7,dof:0};try{Object.assign(preset,JSON.parse(localStorage.getItem('ks:fc-preset')||'{}'))}catch(e){}
 const ls=(k,d)=>{try{return localStorage.getItem('ks:'+k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem('ks:'+k,v)}catch(e){}};
 try{if(localStorage.getItem('ks:fc-contactn')===null){localStorage.setItem('ks:fc-contacts',JSON.stringify([{n:'In WhatsApp wählen',p:''}]));localStorage.setItem('ks:fc-contactn','In WhatsApp wählen')}}catch(e){}
+try{const q0=new URLSearchParams(location.search),pl=(q0.get('pl')||'').replace(/[^A-Za-z0-9]/g,'');if(pl){sv('fc-pclink',pl);sv('fc-pcfname',(q0.get('n')||'Verein').slice(0,40));sv('fc-scandest','pcloud')}}catch(e){}
 try{const h=location.hash;if(h.indexOf('access_token=')>=0){const q=new URLSearchParams(h.slice(1));if(q.get('access_token')){sv('fc-pctok',q.get('access_token'));sv('fc-pchost',/^e?api\.pcloud\.com$/.test(q.get('hostname')||'')?q.get('hostname'):(q.get('locationid')==='2'?'eapi.pcloud.com':'api.pcloud.com'));window.__pcNew=true}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 let type='scan',mode=ls('fc-mode','auto'),lastL=.45,curL=.45;
 const TYPES=[['photo','Foto'],['video','Video'],['hdr','HDR']];
@@ -475,7 +476,7 @@ function pickWheel(title,items,cur){return new Promise(res=>{
 function askText(title){return new Promise(res=>{
   const sh=$('sheet'),box=$('shBox');
   box.innerHTML='<h3></h3><input id="shIn" maxlength="24" aria-label="Name" style="width:100%;font:inherit;font-size:18px;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px"><div class="actions" style="padding:12px 0 0"><button class="big" id="shNo">Abbrechen</button><button class="big pri" id="shOk">Hinzufügen</button></div>';
-  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse|app-id/i.test(title))$('shIn').maxLength=80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';$('shOk').textContent=/betrag/i.test(title)?'OK':'Hinzufügen';sh.classList.toggle('top',/betrag|nummer|name|adresse|key|suchen/i.test(title));sh.classList.add('show');$('shIn').focus();$('shIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('shOk').click()}};
+  box.querySelector('h3').textContent=title;if(/nummer/i.test(title))$('shIn').inputMode='tel';if(/key|adresse|app-id|link/i.test(title))$('shIn').maxLength=/link/i.test(title)?300:80;if(/betrag/i.test(title))$('shIn').inputMode='decimal';$('shOk').textContent=/betrag/i.test(title)?'OK':'Hinzufügen';sh.classList.toggle('top',/betrag|nummer|name|adresse|key|suchen/i.test(title));sh.classList.add('show');$('shIn').focus();$('shIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('shOk').click()}};
   const close=v=>{sh.classList.remove('show');res(v)};
   $('shOk').onclick=()=>close($('shIn').value.trim());$('shNo').onclick=()=>close(null);sh.onclick=e=>{if(e.target===sh)close(null)};
 })}
@@ -493,7 +494,10 @@ function buildHome(){
 /* ---------- pCloud direkt ---------- */
 const pcHost=()=>ls('fc-pchost','api.pcloud.com'),pcTok=()=>ls('fc-pctok','');
 async function pcGet(m,params){const u=new URL('https://'+pcHost()+'/'+m);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',pcTok());const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r,j;try{r=await fetch(u,{referrerPolicy:'no-referrer',signal:ac.signal});j=await r.json()}catch(e){throw new Error(e&&e.name==='AbortError'?'Keine Antwort von pCloud (Zeitüberschreitung)':'Verbindung zu pCloud fehlgeschlagen ('+(e&&e.message||e)+')')}finally{clearTimeout(tm)}if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
-async function pcUpload(o){const fid=ls('fc-pcfolder','');if(!pcTok()||fid==='')throw new Error('pCloud nicht eingerichtet');
+async function pcUploadLink(o,code){let last='';for(const h of ['eapi.pcloud.com','api.pcloud.com']){try{const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');const u=new URL('https://'+h+'/uploadtolink');u.searchParams.set('code',code);u.searchParams.set('nopartial','1');
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let r;try{r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer',signal:ac.signal})}finally{clearTimeout(tm)}const j=await r.json();if(j.result===0)return j;last=j.error||('Fehler '+j.result)}catch(e){last=e&&e.name==='AbortError'?'Zeitüberschreitung':(e&&e.message||String(e))}}
+  throw new Error('Upload-Link: '+last)}
+async function pcUpload(o){const lk=ls('fc-pclink','');if(lk)return pcUploadLink(o,lk);const fid=ls('fc-pcfolder','');if(!pcTok()||fid==='')throw new Error('pCloud nicht eingerichtet');
   const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');
   const u=new URL('https://'+pcHost()+'/uploadfile');u.searchParams.set('folderid',fid);u.searchParams.set('nopartial','1');u.searchParams.set('renameifexists','1');u.searchParams.set('access_token',pcTok());
   const r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer'});const j=await r.json();
@@ -507,20 +511,27 @@ async function pcFolder(){let id=0;const stack=[];
     if(v==='__sel'){sv('fc-pcfolder',String(id));sv('fc-pcfname',nm);sv('fc-scandest','pcloud');updateDock();toast('Ordner: '+nm);return}
     if(v==='__up')id=stack.pop();else{stack.push(id);id=+v.slice(1)}}}
 async function pcMenu(){
-  const hasId=!!ls('fc-pcid',''),hasTok=!!pcTok();
-  const items=hasTok?[['__fol','Ordner wählen'],['__con','Neu verbinden'],['__off','Trennen'],['__id','App-ID ändern']]:hasId?[['__con','Mit pCloud verbinden'],['__id','App-ID ändern']]:[['__id','App-ID eingeben']];
+  const hasId=!!ls('fc-pcid',''),hasTok=!!pcTok(),hasLk=!!ls('fc-pclink','');
+  const items=hasLk?[['__share','Einrichtungslink teilen'],['__lkoff','Upload-Link entfernen']]:hasTok?[['__lnk','Upload-Link eintragen'],['__fol','Ordner wählen'],['__con','Neu verbinden'],['__off','Trennen'],['__id','App-ID ändern']]:hasId?[['__con','Mit pCloud verbinden'],['__id','App-ID ändern']]:[['__id','App-ID eingeben']];
   const v=await pickWheel('pCloud direkt speichern',items,items[0][0]);if(!v)return;
   if(v==='__id'){const x=await askText('pCloud App-ID eingeben');if(x){sv('fc-pcid',x.replace(/[^A-Za-z0-9_-]/g,''));updateDock();toast('App-ID gespeichert. Jetzt verbinden.')}}
   else if(v==='__con'){const id=ls('fc-pcid','');if(!id){toast('Zuerst App-ID eingeben');return}location.href='https://my.pcloud.com/oauth2/authorize?client_id='+encodeURIComponent(id)+'&response_type=token&redirect_uri='+encodeURIComponent(location.origin+location.pathname)}
   else if(v==='__off'){['fc-pctok','fc-pchost','fc-pcfolder','fc-pcfname'].forEach(k=>{try{localStorage.removeItem('ks:'+k)}catch(e){}});if(ls('fc-scandest','app')==='pcloud')sv('fc-scandest','app');updateDock();toast('pCloud getrennt')}
-  else if(v==='__fol')pcFolder()}
+  else if(v==='__fol')pcFolder()
+  else if(v==='__lnk'){const x=await askText('Upload-Link von pCloud einfügen');const m=x&&x.match(/code=([A-Za-z0-9]+)/)||x&&x.match(/^([A-Za-z0-9]{20,})$/);if(!m){if(x)alert('Im Link wurde kein Code gefunden. Bitte den Upload-Link aus pCloud komplett einfügen.');return}
+    const n=await askText('Name für den Ordner')||'Verein';sv('fc-pclink',m[1]);sv('fc-pcfname',n.slice(0,40));sv('fc-scandest','pcloud');updateDock();toast('Upload-Link gespeichert');pcShare()}
+  else if(v==='__share')pcShare()
+  else if(v==='__lkoff'){['fc-pclink','fc-pcfname'].forEach(k=>{try{localStorage.removeItem('ks:'+k)}catch(e){}});if(ls('fc-scandest','app')==='pcloud')sv('fc-scandest','app');updateDock();toast('Upload-Link entfernt')}}
+async function pcShare(){const u=location.origin+location.pathname+'?pl='+encodeURIComponent(ls('fc-pclink',''))+'&n='+encodeURIComponent(ls('fc-pcfname','Verein'));
+  try{if(navigator.share){await navigator.share({title:'Kassier Scanner',text:'Kassier Scanner einrichten (Link öffnen, dann zum Home-Bildschirm hinzufügen):',url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(u);toast('Einrichtungslink kopiert')}catch(e){prompt('Einrichtungslink kopieren:',u)}}
 function updateDock(){
   buildHome();
   $('dkAlb').querySelector('b').textContent=album;
   $('dkTyp').querySelector('b').textContent=(TYPES.find(t=>t[0]===type)||TYPES[0])[1];
   $('dkMod').querySelector('b').textContent=modeLabel(mode);
   $('dkCon').querySelector('b').textContent=curContact()?curContact().n:'Aus';
-  $('dkPc').querySelector('b').textContent=!ls('fc-pcid','')?'Einrichten':!pcTok()?'Verbinden':ls('fc-pcfolder','')===''?'Ordner wählen':ls('fc-pcfname','pCloud');
+  $('dkPc').querySelector('b').textContent=ls('fc-pclink','')?ls('fc-pcfname','Verein'):!ls('fc-pcid','')?'Einrichten':!pcTok()?'Verbinden':ls('fc-pcfolder','')===''?'Ordner wählen':ls('fc-pcfname','pCloud');
   {const only=type==='scan';['dkAlb','dkTyp','dkMod'].forEach(i=>$(i).hidden=only)}
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
