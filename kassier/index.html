@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v15</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v16</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -499,7 +499,8 @@ async function pcUpload(o){const fid=ls('fc-pcfolder','');if(!pcTok()||fid==='')
   const r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer'});const j=await r.json();
   if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
 async function pcFolder(){let id=0;const stack=[];
-  for(;;){let j;try{j=await pcGet('listfolder',{folderid:id,nofiles:1})}catch(e){toast('pCloud: '+e.message);return}
+  for(;;){let j;try{j=await pcGet('listfolder',{folderid:id,nofiles:1})}catch(e){alert('pCloud-Ordner konnten nicht geladen werden:\n'+(e&&e.message||e)+'\nServer: '+pcHost());return}
+    if(!j||!j.metadata){alert('pCloud: leere Antwort');return}
     const subs=(j.metadata.contents||[]).filter(c=>c.isfolder),nm=id===0?'pCloud':j.metadata.name;
     const v=await pickWheel(nm,[['__sel','✓ Diesen Ordner wählen'],...(stack.length?[['__up','↑ Zurück']]:[]),...subs.map(c=>['f'+c.folderid,c.name])],'__sel');
     if(v===null||v===undefined)return;
@@ -862,7 +863,7 @@ async function scanSave(){
   await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.pdfCache=null;$('scanner').classList.remove('show');
   
   drawGallery();
-  if(dest==='pcloud'){toast('Lade zu pCloud hoch …');try{await pcUpload(o);toast('In pCloud gespeichert: '+ls('fc-pcfname','pCloud'));notifyAsk(o);return}catch(e){toast('pCloud: '+e.message);afterSave(o);return}}
+  if(dest==='pcloud'){toast('Lade zu pCloud hoch …');try{await pcUpload(o);toast('In pCloud gespeichert: '+ls('fc-pcfname','pCloud'));notifyAsk(o);return}catch(e){alert('Upload zu pCloud fehlgeschlagen:\n'+(e&&e.message||e));afterSave(o);return}}
   toast(dest==='share'?'Gesichert. Jetzt unten auf «In pCloud sichern» tippen':'PDF gesichert in «'+alb+'»');afterSave(o);
 }
 async function buildScanPdf(){
