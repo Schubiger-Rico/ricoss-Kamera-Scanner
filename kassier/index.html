@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v37</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v38</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -574,7 +574,7 @@ async function pickAlbum(){
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
 $('btnSet').onclick=()=>{started=true;updateDock();renderActions();$('btnSet').hidden=true};
 $('tFoto').onclick=()=>{started=true;type='photo';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
-$('tScan').onclick=()=>{started=true;type='scan';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
+$('tScan').onclick=()=>{started=true;type='scan';sv('fc-type',type);updateDock();renderActions();camShoot(false)};
 async function pickMode(){const v=await pickWheel('Modus',MODES,mode);if(v){mode=v;sv('fc-mode',v);updateDock();if($('editor').classList.contains('show'))applyMode()}}
 $('dkCon').onclick=pickContact;$('dkPc').onclick=pcMenu;$('dkAlb').onclick=pickAlbum;$('dkTyp').onclick=pickType;$('dkMod').onclick=pickMode;$('eMode').onclick=pickMode;
 function buildEditorWheels(){
@@ -848,6 +848,27 @@ function drawOverlay(){
   o.onpointermove=e=>{if(di<0)return;sc.quad[di]=pt(e);drawOverlay()};
   o.onpointerup=o.onpointercancel=()=>{di=-1};
 })();
+
+/* eigene Kamera, ohne Fotos-App */
+async function camShoot(add){
+  const fallback=()=>$(add?'inScanAdd':'inShoot').click();
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallback();return}
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:3840},height:{ideal:2160}}})}
+  catch(e){alert('Kamera nicht erlaubt oder nicht verfügbar:\n'+(e&&e.message||e)+'\nDas normale Foto-Fenster wird geöffnet.');fallback();return}
+  const d=document.createElement('div');d.id='cam';d.style.cssText='position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column';
+  const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;v.srcObject=stream;v.style.cssText='flex:1;min-height:0;width:100%;object-fit:contain;background:#000';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:16px 22px calc(env(safe-area-inset-bottom) + 22px)';
+  const stop=()=>{try{stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()};
+  const no=document.createElement('button');no.textContent='Abbrechen';no.style.cssText='padding:14px 18px;font-size:16px;min-width:110px';no.onclick=stop;
+  const sh=document.createElement('button');sh.setAttribute('aria-label','Foto aufnehmen');sh.style.cssText='width:78px;height:78px;border-radius:50%!important;background:linear-gradient(180deg,#f0343a,#c40f18)!important;border:4px solid #fff!important;box-shadow:0 0 0 3px #000;padding:0';
+  const sp=document.createElement('div');sp.style.cssText='min-width:110px;text-align:right;color:#8e8e98;font-size:13px';sp.textContent=add?'Nächste Seite':'Seite 1';
+  sh.onclick=()=>{if(!v.videoWidth){toast('Kamera startet noch');return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+    c.toBlob(b=>{stop();if(!b){toast('Aufnahme fehlgeschlagen');return}const f=new File([b],'scan.jpg',{type:'image/jpeg'});scanOpen([f],!add)},'image/jpeg',.92)};
+  bar.append(no,sh,sp);d.append(v,bar);document.body.append(d);
+  try{await v.play()}catch(e){}
+  try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}
+}
 function scanUI(){
   {const ov=$('scOv');if(ov)ov.style.pointerEvents=sc.step==='crop'?'auto':'none'}
   const pn=$('scPanel');pn.innerHTML='';const cnt=sc.pages.length;$('scCount').textContent=cnt?cnt+' Seite'+(cnt>1?'n':''):'';
@@ -869,7 +890,7 @@ function scanUI(){
     r2.appendChild(btn('Kopfüber ⟳',()=>{sc.flatRaw=rot180(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Ecken ändern',()=>{sc.step='crop';const cv2=$('scCv');cv2.width=sc.cw;cv2.height=sc.ch;scanUI()}));
 pn.appendChild(r2);
-    const addPg=async more=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx);return}sc.step='after';sc.det=true;sc.more=false;sc.fd=null;sc.userEdit=false;scanUI();if(more)$('inScanAdd').click()};
+    const addPg=async more=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx);return}sc.step='after';sc.det=true;sc.more=false;sc.fd=null;sc.userEdit=false;scanUI();if(more)camShoot(true)};
     const qa=document.createElement('div');qa.textContent='Weitere Seite scannen?';qa.style.cssText='margin-top:14px;font-size:19px;font-weight:800;text-align:center';pn.appendChild(qa);
     const sw=document.createElement('div');sw.style.cssText='display:flex;gap:10px;margin-top:8px';
     [[true,'Ja',''],[false,'Nein','pri']].forEach(([v,l,c])=>{const bb=btn(l,()=>addPg(v),c);bb.style.cssText='flex:1;padding:18px 10px;font-size:20px;font-weight:800;border-radius:16px';sw.appendChild(bb)});pn.appendChild(sw);
@@ -879,7 +900,7 @@ pn.appendChild(r2);
     const big=(t,fn,cls)=>{const b=btn(t,fn,cls);b.style.cssText='width:100%;margin-top:12px;padding:20px;font-size:20px;font-weight:800;border-radius:18px';return b};
     if(!sc.det){
       const q=document.createElement('div');q.textContent='Weitere Seite scannen?';q.style.cssText='margin-top:18px;font-size:24px;font-weight:800;text-align:center';pn.appendChild(q);
-      pn.appendChild(big('Ja, nächste Seite',()=>$('inScanAdd').click()));
+      pn.appendChild(big('Ja, nächste Seite',()=>camShoot(true)));
       pn.appendChild(big('Nein, fertig',()=>{sc.det=true;scanUI()},'pri'));
     }else{
       const q=document.createElement('div');q.textContent='Datum und Betrag';q.style.cssText='margin-top:14px;font-size:22px;font-weight:800;text-align:center';pn.appendChild(q);
