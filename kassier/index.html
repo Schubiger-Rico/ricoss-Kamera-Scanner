@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v36</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v37</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -911,9 +911,9 @@ pn.appendChild(r2);
       refresh();
       if(!sc.ocr)setTimeout(scanOcr,50);
       const fi=document.createElement('input');fi.id='scFolder';fi.type='hidden';fi.value=ls('fc-scanfolder','')||(ls('fc-pcfname','')&&ls('fc-scandest','app')==='pcloud'?ls('fc-pcfname',''):'');pn.appendChild(fi);
-      goBtn=big('PDF sichern',scanSave,'');pn.appendChild(goBtn);refresh();
+      const DL={app:'In der App sichern',pcloud:'In pCloud sichern',share:'Sichern und teilen',file:'Als Datei sichern'};goBtn=big(DL[ls('fc-scandest','app')]||'Sichern',scanSave,'');pn.appendChild(goBtn);refresh();
       const DN={app:'Nur App',pcloud:'Direkt in pCloud',share:'Menü: pCloud, Dateien …',file:'Als Datei laden'};
-      const dd=btn('Speichern in: '+(DN[ls('fc-scandest','app')]||'Nur App')+'  ›',async()=>{const v=await pickWheel('Speichern in',Object.entries(DN),ls('fc-scandest','app'));if(v){sv('fc-scandest',v);scanUI()}});dd.style.cssText='width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:500';pn.appendChild(dd);
+      const dd=btn('Anderer Speicherort  ›',async()=>{const v=await pickWheel('Speichern in',Object.entries(DN),ls('fc-scandest','app'));if(v){sv('fc-scandest',v);scanUI()}});dd.style.cssText='width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:500';pn.appendChild(dd);
     }
   }
   if(sc.pages.length){const th=document.createElement('div');th.id='scThumbs';sc.pages.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img');im.src=p.c.toDataURL('image/jpeg',.5);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{sc.pages.splice(i,1);scanUI()};d.appendChild(im);d.appendChild(x);th.appendChild(d)});pn.appendChild(th)}
