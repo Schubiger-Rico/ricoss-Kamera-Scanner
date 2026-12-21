@@ -177,7 +177,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v34</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v35</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -848,6 +848,7 @@ function drawOverlay(){
   o.onpointerup=o.onpointercancel=()=>{di=-1};
 })();
 function scanUI(){
+  {const ov=$('scOv');if(ov)ov.style.pointerEvents=sc.step==='crop'?'auto':'none'}
   const pn=$('scPanel');pn.innerHTML='';const cnt=sc.pages.length;$('scCount').textContent=cnt?cnt+' Seite'+(cnt>1?'n':''):'';
   const btn=(t,fn,cls)=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=fn;return b};
   const row=()=>{const d=document.createElement('div');d.className='opts';d.style.marginTop='8px';return d};
