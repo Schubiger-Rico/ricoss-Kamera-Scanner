@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v25</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v26</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -815,7 +815,7 @@ async function autoFlip(){
     if(tok===sc.flipTok&&sc.flatRaw===base&&sc.step==='enhance'&&cb>ca*1.3){const f=document.createElement('canvas');f.width=base.width;f.height=base.height;const y=f.getContext('2d');y.translate(f.width,f.height);y.rotate(Math.PI);y.drawImage(base,0,0);sc.flatRaw=f;toast('Seite automatisch gedreht');scanUI()}
   }catch(e){}}
 async function scanOpen(fs,reset){
-  if(reset){sc.pages=[];sc.ocr=null}sc.queue=fs.slice(1);
+  if(reset){sc.pages=[];sc.ocr=null;sc.fd=null}sc.queue=fs.slice(1);
   $('scanner').classList.add('show');await scanLoad(fs[0]);
 }
 async function scanLoad(f){
@@ -855,7 +855,7 @@ function scanUI(){
     const r2=row();r2.appendChild(btn('Drehen ↻',()=>{sc.flatRaw=rot90(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Kopfüber ⟳',()=>{sc.flatRaw=rot180(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Ecken ändern',()=>{sc.step='crop';const cv2=$('scCv');cv2.width=sc.cw;cv2.height=sc.ch;scanUI()}));
-    r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';sc.det=false;scanUI()}},'pri'));pn.appendChild(r2);
+    r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';sc.det=false;sc.fd=null;scanUI()}},'pri'));pn.appendChild(r2);
   }else{
     drawOverlay();hint('');
     buildScanPdf().catch(()=>{});
@@ -865,12 +865,26 @@ function scanUI(){
       pn.appendChild(big('Ja, nächste Seite',()=>$('inScanAdd').click()));
       pn.appendChild(big('Nein, fertig',()=>{sc.det=true;scanUI()},'pri'));
     }else{
-      const q=document.createElement('div');q.textContent='Datum und Betrag prüfen';q.style.cssText='margin-top:14px;font-size:22px;font-weight:800;text-align:center';pn.appendChild(q);
-      const oc=sc.ocr||{},inp=(id,ph,v)=>{const i=document.createElement('input');i.id=id;i.placeholder=ph;i.value=v||'';i.setAttribute('inputmode','decimal');i.setAttribute('autocomplete','off');i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0);i.style.cssText='flex:1;min-width:0;padding:16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;font-size:18px';return i};
-      const keep=id=>($(id)||{}).value;
-      const rw=document.createElement('div');rw.style.cssText='display:flex;gap:8px;margin-top:12px';
-      rw.appendChild(inp('scDate','Datum jj.mm.tt',keep('scDate')||oc.date||''));rw.appendChild(inp('scAmt','Betrag',keep('scAmt')||oc.amt||''));pn.appendChild(rw);
-      const st=document.createElement('div');st.style.cssText='color:var(--mut);font-size:13px;margin-top:6px;min-height:16px';st.textContent=oc.state==='run'?'Datum und Betrag werden gelesen …':oc.state==='fail'?'Nicht lesbar: bitte von Hand eintragen.':oc.state==='ok'?'Name: '+((rw.children[0].value||todayJMT(Date.now()))+(rw.children[1].value?'-'+rw.children[1].value:''))+'.pdf':'';pn.appendChild(st);
+      const q=document.createElement('div');q.textContent='Datum und Betrag';q.style.cssText='margin-top:14px;font-size:22px;font-weight:800;text-align:center';pn.appendChild(q);
+      const oc=sc.ocr||{};
+      const hid=(id,v)=>{const i=document.createElement('input');i.type='hidden';i.id=id;i.value=v||'';pn.appendChild(i);return i};
+      const fd=sc.fd||{},dv=(fd.d!==undefined?fd.d:(oc.date||'')).split('.'),av=(fd.a!==undefined?fd.a:(oc.amt||'')).split('.');
+      const hD=hid('scDate',fd.d!==undefined?fd.d:(oc.date||'')),hA=hid('scAmt',fd.a!==undefined?fd.a:(oc.amt||''));
+      const st=document.createElement('div');st.style.cssText='color:var(--mut);font-size:13px;margin-top:8px;min-height:16px;text-align:center';
+      const fld=(lab,ph,val,ml)=>{const w=document.createElement('label');w.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);text-align:center';const i=document.createElement('input');i.placeholder=ph;i.value=val||'';i.maxLength=ml;i.setAttribute('inputmode','numeric');i.setAttribute('pattern','[0-9]*');i.setAttribute('autocomplete','off');i.addEventListener('input',()=>{const c=i.value.replace(/[^0-9]/g,'');if(c!==i.value)i.value=c});i.onfocus=()=>setTimeout(()=>{try{i.select()}catch(e){}},0);i.style.cssText='width:100%;padding:16px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;font-size:22px;font-weight:700;text-align:center';w.append(lab,i);return [w,i]};
+      const pad=v=>v.length===1?'0'+v:v,dg=v=>String(v||'').replace(/[^0-9]/g,'');
+      const lbl=(t)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='margin-top:14px;font-size:14px;font-weight:700;color:var(--tx)';return d};
+      const [wT,iT]=fld('Tag','TT',dg(dv[2]),2),[wM,iM]=fld('Monat','MM',dg(dv[1]),2),[wJ,iJ]=fld('Jahr','JJ',dg(dv[0]),2);
+      const [wF,iF]=fld('Franken (Fr.)','0',dg(av[0]),6),[wR,iR]=fld('Rappen (Rp.)','00',dg(av[1]),2);
+      const upd=()=>{const t=dg(iT.value),m=dg(iM.value),j=dg(iJ.value);hD.value=(t||m||j)?[pad(j),pad(m),pad(t)].join('.'):'';
+        const f=dg(iF.value),r=dg(iR.value);hA.value=(f||r)?((f||'0')+'.'+(r?pad(r):'00')):'';
+        sc.fd={d:hD.value,a:hA.value};st.textContent='Name: '+(hD.value||todayJMT(Date.now()))+(hA.value?'-'+hA.value:'')+'.pdf'};
+      [[iT,iM],[iM,iJ]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
+      [iT,iM,iJ,iF,iR].forEach(i=>i.addEventListener('input',upd));
+      const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px;margin-top:6px';r1.append(wT,wM,wJ);
+      const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px;margin-top:6px';r2.append(wF,wR);
+      pn.append(lbl('Datum'),r1,lbl('Betrag'),r2,st);upd();
+      if(oc.state==='run')st.textContent='Datum und Betrag werden gelesen …';
       if(!sc.ocr)setTimeout(scanOcr,50);
       const fi=document.createElement('input');fi.id='scFolder';fi.type='hidden';fi.value=ls('fc-scanfolder','')||(ls('fc-pcfname','')&&ls('fc-scandest','app')==='pcloud'?ls('fc-pcfname',''):'');pn.appendChild(fi);
       pn.appendChild(big('PDF sichern',scanSave,'pri'));
@@ -893,7 +907,7 @@ async function scanSave(){
   const dIn=(($('scDate')||{}).value||'').trim(),aIn=amtAsk!==null?amtAsk:(($('scAmt')||{}).value||'').trim().replace(',','.');sc.nameDate=dIn;sc.nameAmt=aIn;const fol=(($('scFolder')||{}).value||'').trim();if($('scFolder'))sv('fc-scanfolder',fol);
   const pdf=built.pdf,t=Date.now(),alb=album;
   const o={id:t+'-'+Math.random().toString(36).slice(2,6),album:alb,blob:thumb,pdf,date:t,kind:'scan',tag:'Scan',motiv:'Dokument',pages:pgs.length,folder:fol,name:await scanName(alb,t)};
-  await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.pdfCache=null;$('scanner').classList.remove('show');
+  await dbPut(o);const dest=ls('fc-scandest','app');sc.pages=[];sc.ocr=null;sc.fd=null;sc.pdfCache=null;$('scanner').classList.remove('show');
   
   drawGallery();
   if(dest==='pcloud'){toast('Lade zu pCloud hoch …');try{await pcUpload(o);toast('In pCloud gespeichert: '+ls('fc-pcfname','pCloud'));notifyAsk(o);return}catch(e){alert('Upload zu pCloud fehlgeschlagen:\n'+(e&&e.message||e));afterSave(o);return}}
@@ -906,7 +920,7 @@ async function buildScanPdf(){
     for(const p of sc.pages){const b=await new Promise(r=>p.c.toBlob(r,'image/jpeg',.88));if(!thumb)thumb=b;pgs.push({jpg:new Uint8Array(await b.arrayBuffer()),w:p.c.width,h:p.c.height})}
     return{pgs,thumb,pdf:await makePDFmulti(pgs)}})();
   sc.pdfCache={key,p:pr};return pr}
-$('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;$('scanner').classList.remove('show')};
+$('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;sc.fd=null;$('scanner').classList.remove('show')};
 $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
 updateDock();renderActions();
