@@ -175,7 +175,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v27</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v28</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -855,7 +855,11 @@ function scanUI(){
     const r2=row();r2.appendChild(btn('Drehen ↻',()=>{sc.flatRaw=rot90(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Kopfüber ⟳',()=>{sc.flatRaw=rot180(sc.flatRaw);scanUI()}));
     r2.appendChild(btn('Ecken ändern',()=>{sc.step='crop';const cv2=$('scCv');cv2.width=sc.cw;cv2.height=sc.ch;scanUI()}));
-    r2.appendChild(btn('Seite hinzufügen',async()=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx)}else{sc.step='after';sc.det=true;sc.more=false;sc.fd=null;scanUI()}},'pri'));pn.appendChild(r2);
+pn.appendChild(r2);
+    const addPg=async more=>{sc.pages.push({c:sc.flat});if(sc.queue.length){const nx=sc.queue.shift();await scanLoad(nx);return}sc.step='after';sc.det=true;sc.more=false;sc.fd=null;scanUI();if(more)$('inScanAdd').click()};
+    const qa=document.createElement('div');qa.textContent='Weitere Seite scannen?';qa.style.cssText='margin-top:14px;font-size:19px;font-weight:800;text-align:center';pn.appendChild(qa);
+    const sw=document.createElement('div');sw.style.cssText='display:flex;gap:10px;margin-top:8px';
+    [[true,'Ja',''],[false,'Nein','pri']].forEach(([v,l,c])=>{const bb=btn(l,()=>addPg(v),c);bb.style.cssText='flex:1;padding:18px 10px;font-size:20px;font-weight:800;border-radius:16px';sw.appendChild(bb)});pn.appendChild(sw);
   }else{
     drawOverlay();hint('');
     buildScanPdf().catch(()=>{});
