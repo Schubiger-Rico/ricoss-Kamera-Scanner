@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v40</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v41</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -929,15 +929,15 @@ pn.appendChild(r2);
       ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.style.cssText='padding:16px 0;font-size:24px;font-weight:700;border-radius:12px;background:#24242a;color:var(--tx);border:1px solid #2b2b32';
         b.addEventListener('pointerdown',e=>e.preventDefault());
         b.addEventListener('click',()=>{if(!foc)return;const f=foc;
-          if(k==='OK'){f.blur();return}
+          if(k==='OK'){if(f===iF)iR.focus();else f.blur();return}
           if(k==='⌫'){f.value=fresh?'':f.value.slice(0,-1);fresh=false}
           else{if(fresh){f.value='';fresh=false}if(f.value.length<f.maxLength)f.value+=k}
           f.dispatchEvent(new Event('input',{bubbles:true}))});npad.appendChild(b)});
       document.getElementById('scanner').appendChild(npad);
       window.padShow=on=>{npad.style.display=on?'grid':'none'};
       const refresh=()=>{const act=foc||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
-      [[iT,iM],[iM,iJ]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
-      [iJ,iR].forEach(i=>i.addEventListener('input',()=>{if(dg(i.value).length>=2)i.blur()}));
+      [[iT,iM],[iM,iJ],[iJ,iF]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
+      iR.addEventListener('input',()=>{if(dg(iR.value).length>=2)iW.focus()});
       flds.forEach(i=>{i.addEventListener('input',()=>{sc.userEdit=true;upd();refresh()});
         i.addEventListener('focus',()=>{foc=i;fresh=true;$('scanner').classList.add('typing');padShow(true);refresh()});
         i.addEventListener('blur',()=>{foc=null;setTimeout(()=>{refresh();if(!foc&&document.activeElement!==iW){$('scanner').classList.remove('typing');padShow(false)}},200)})});
