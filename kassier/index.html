@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v39</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v40</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -910,7 +910,7 @@ pn.appendChild(r2);
       const fd=sc.fd||{},dv=(fd.d!==undefined?fd.d:(oc.date||'')).split('.'),av=(fd.a!==undefined?fd.a:(oc.amt||'')).split('.');
       const hD=hid('scDate',fd.d!==undefined?fd.d:(oc.date||'')),hA=hid('scAmt',fd.a!==undefined?fd.a:(oc.amt||''));
       const st=document.createElement('div');st.style.cssText='color:var(--mut);font-size:13px;margin-top:8px;min-height:16px;text-align:center';
-      const fld=(lab,ph,val,ml)=>{const w=document.createElement('label');w.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);text-align:center';const i=document.createElement('input');i.placeholder=ph;i.value=val||'';i.maxLength=ml;i.setAttribute('inputmode','numeric');i.setAttribute('pattern','[0-9]*');i.setAttribute('autocomplete','off');i.addEventListener('input',()=>{const c=i.value.replace(/[^0-9]/g,'');if(c!==i.value)i.value=c});i.style.cssText='width:100%;padding:16px 4px;border-radius:12px;font-size:22px;font-weight:700;text-align:center;font-family:inherit';w.append(lab,i);return [w,i]};
+      const fld=(lab,ph,val,ml)=>{const w=document.createElement('label');w.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut);text-align:center';const i=document.createElement('input');i.placeholder=ph;i.value=val||'';i.maxLength=ml;i.setAttribute('inputmode','none');i.readOnly=true;i.setAttribute('autocomplete','off');i.addEventListener('input',()=>{const c=i.value.replace(/[^0-9]/g,'');if(c!==i.value)i.value=c});i.style.cssText='width:100%;padding:16px 4px;border-radius:12px;font-size:22px;font-weight:700;text-align:center;font-family:inherit';w.append(lab,i);return [w,i]};
       const pad=v=>v.length===1?'0'+v:v,dg=v=>String(v||'').replace(/[^0-9]/g,'');
       const lbl=(t)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='margin-top:14px;font-size:14px;font-weight:700;color:var(--tx)';return d};
       const [wT,iT]=fld('Tag','TT',dg(dv[2]),2),[wM,iM]=fld('Monat','MM',dg(dv[1]),2),[wJ,iJ]=fld('Jahr','JJ',dg(dv[0]),2);
@@ -920,16 +920,27 @@ pn.appendChild(r2);
         sc.fd={d:hD.value,a:hA.value,w:(iW.value||'')};st.textContent='Name: '+(hD.value||todayJMT(Date.now()))+(hA.value?'-'+hA.value:'')+'.pdf'};
       const iW=document.createElement('input');iW.id='scWhy';iW.placeholder='z.B. Material, Turnier, Miete';iW.maxLength=60;iW.value=(sc.fd&&sc.fd.w)||'';iW.setAttribute('autocomplete','off');iW.setAttribute('enterkeyhint','done');
       iW.style.cssText='width:100%;box-sizing:border-box;margin-top:6px;padding:14px;font-size:18px;border-radius:12px;background:var(--panel);color:var(--tx)';iW.style.setProperty('border','1px solid #2b2b32','important');
-      iW.addEventListener('input',()=>{sc.userEdit=true;upd()});iW.addEventListener('focus',()=>{$('scanner').classList.add('typing');iW.style.setProperty('border','2px solid #ff3b42','important')});
+      iW.addEventListener('input',()=>{sc.userEdit=true;upd()});iW.addEventListener('focus',()=>{padShow(false);$('scanner').classList.add('typing');iW.style.setProperty('border','2px solid #ff3b42','important')});
       iW.addEventListener('blur',()=>{iW.style.setProperty('border','1px solid #2b2b32','important');setTimeout(()=>{if(document.activeElement!==iW&&!foc)$('scanner').classList.remove('typing')},250)});
       iW.addEventListener('keydown',e=>{if(e.key==='Enter')iW.blur()});
-      const flds=[iT,iM,iJ,iF,iR];let goBtn=null,foc=null;
+      const flds=[iT,iM,iJ,iF,iR];let goBtn=null,foc=null,fresh=false;
+      const old=document.getElementById('numpad');if(old)old.remove();
+      const npad=document.createElement('div');npad.id='numpad';npad.style.cssText='display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#16161a;border-top:1px solid #2b2b32;padding:8px 8px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,1fr);gap:8px';
+      ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.style.cssText='padding:16px 0;font-size:24px;font-weight:700;border-radius:12px;background:#24242a;color:var(--tx);border:1px solid #2b2b32';
+        b.addEventListener('pointerdown',e=>e.preventDefault());
+        b.addEventListener('click',()=>{if(!foc)return;const f=foc;
+          if(k==='OK'){f.blur();return}
+          if(k==='⌫'){f.value=fresh?'':f.value.slice(0,-1);fresh=false}
+          else{if(fresh){f.value='';fresh=false}if(f.value.length<f.maxLength)f.value+=k}
+          f.dispatchEvent(new Event('input',{bubbles:true}))});npad.appendChild(b)});
+      document.getElementById('scanner').appendChild(npad);
+      window.padShow=on=>{npad.style.display=on?'grid':'none'};
       const refresh=()=>{const act=foc||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
       [[iT,iM],[iM,iJ]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
       [iJ,iR].forEach(i=>i.addEventListener('input',()=>{if(dg(i.value).length>=2)i.blur()}));
       flds.forEach(i=>{i.addEventListener('input',()=>{sc.userEdit=true;upd();refresh()});
-        i.addEventListener('focus',()=>{foc=i;$('scanner').classList.add('typing');refresh();try{i.select()}catch(e){}});
-        i.addEventListener('blur',()=>{foc=null;setTimeout(()=>{refresh();if(!foc)$('scanner').classList.remove('typing')},250)})});
+        i.addEventListener('focus',()=>{foc=i;fresh=true;$('scanner').classList.add('typing');padShow(true);refresh()});
+        i.addEventListener('blur',()=>{foc=null;setTimeout(()=>{refresh();if(!foc&&document.activeElement!==iW){$('scanner').classList.remove('typing');padShow(false)}},200)})});
       sc.ui={fill:()=>{const o=sc.ocr||{};if(o.state==='ok'&&!sc.userEdit){const d=(o.date||'').split('.'),a=(o.amt||'').split('.');iT.value=dg(d[2]);iM.value=dg(d[1]);iJ.value=dg(d[0]);iF.value=dg(a[0]);iR.value=dg(a[1])}upd();if(o.state==='fail')st.textContent='Nicht lesbar: bitte von Hand eintragen.';refresh()}};
       const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px;margin-top:6px';r1.append(wT,wM,wJ);
       const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px;margin-top:6px';r2.append(wF,wR);
