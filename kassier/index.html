@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v43</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v44</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -918,7 +918,7 @@ pn.appendChild(r2);
       const upd=()=>{const t=dg(iT.value),m=dg(iM.value),j=dg(iJ.value);hD.value=(t||m||j)?[pad(j),pad(m),pad(t)].join('.'):'';
         const f=dg(iF.value),r=dg(iR.value);hA.value=(f||r)?((f||'0')+'.'+(r?pad(r):'00')):'';
         sc.fd={d:hD.value,a:hA.value,w:(iW.value||'')};st.textContent='Name: '+(hD.value||todayJMT(Date.now()))+(hA.value?'-'+hA.value:'')+'.pdf'};
-      const iW=document.createElement('input');iW.id='scWhy';iW.placeholder='z.B. Material, Turnier, Miete';iW.maxLength=60;iW.value=(sc.fd&&sc.fd.w)||'';iW.setAttribute('autocomplete','off');iW.setAttribute('enterkeyhint','done');
+      const iW=document.createElement('input');iW.id='scWhy';iW.placeholder='z.B. Geschenke, Schlafen im Dojo, Weiterbildungskurs';iW.maxLength=60;iW.value=(sc.fd&&sc.fd.w)||'';iW.setAttribute('autocomplete','off');iW.setAttribute('enterkeyhint','done');
       iW.style.cssText='width:100%;box-sizing:border-box;margin-top:6px;padding:14px;font-size:18px;border-radius:12px;background:var(--panel);color:var(--tx)';iW.style.setProperty('border','1px solid #2b2b32','important');
       iW.addEventListener('input',()=>{sc.userEdit=true;upd()});iW.addEventListener('focus',()=>{padShow(false);$('scanner').classList.add('typing');iW.style.setProperty('border','2px solid #ff3b42','important')});
       iW.addEventListener('blur',()=>{iW.style.setProperty('border','1px solid #2b2b32','important');setTimeout(()=>{if(document.activeElement!==iW&&!foc)$('scanner').classList.remove('typing')},250)});
