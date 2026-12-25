@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v42</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v43</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -923,7 +923,7 @@ pn.appendChild(r2);
       iW.addEventListener('input',()=>{sc.userEdit=true;upd()});iW.addEventListener('focus',()=>{padShow(false);$('scanner').classList.add('typing');iW.style.setProperty('border','2px solid #ff3b42','important')});
       iW.addEventListener('blur',()=>{iW.style.setProperty('border','1px solid #2b2b32','important');setTimeout(()=>{if(document.activeElement!==iW&&!foc)$('scanner').classList.remove('typing')},250)});
       iW.addEventListener('keydown',e=>{if(e.key==='Enter')iW.blur()});
-      const flds=[iT,iM,iJ,iF,iR];let goBtn=null,foc=null,fresh=false;
+      const flds=[iT,iM,iJ,iF,iR];let goBtn=null,foc=null,fresh=false,fAt=0;
       const old=document.getElementById('numpad');if(old)old.remove();
       const npad=document.createElement('div');npad.id='numpad';npad.style.cssText='display:none;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#16161a;border-top:1px solid #2b2b32;padding:8px 8px calc(8px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,1fr);gap:8px';
       ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=k;b.style.cssText='padding:16px 0;font-size:24px;font-weight:700;border-radius:12px;background:#24242a;color:var(--tx);border:1px solid #2b2b32';
@@ -935,12 +935,13 @@ pn.appendChild(r2);
           f.dispatchEvent(new Event('input',{bubbles:true}))});npad.appendChild(b)});
       document.getElementById('scanner').appendChild(npad);
       window.padShow=on=>{npad.style.display=on?'grid':'none'};
-      const refresh=()=>{const act=(foc===iF?iR:foc)||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',i===foc&&!on?'2px solid #8e8e98':on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
+      const refresh=()=>{const act=(foc===iF&&iF.value?iR:foc)||flds.find(i=>!i.value)||null;const done=[iT,iM,iJ,iF].every(i=>i.value);if(goBtn)goBtn.className=done?'pri':'';flds.forEach(i=>{const on=i===act;i.style.setProperty('border',i===foc&&!on?'2px solid #8e8e98':on?'2px solid #ff3b42':'1px solid #2b2b32','important');i.style.setProperty('box-shadow',on?'0 0 0 3px #ff3b4255':'none','important');i.style.setProperty('outline','none','important')})};
       [[iT,iM],[iM,iJ],[iJ,iF]].forEach(([a,n])=>a.addEventListener('input',()=>{if(dg(a.value).length>=2)n.focus()}));
       iR.addEventListener('input',()=>{if(dg(iR.value).length>=2)iW.focus()});
       flds.forEach(i=>{i.addEventListener('input',()=>{sc.userEdit=true;upd();refresh()});
-        i.addEventListener('focus',()=>{foc=i;fresh=true;$('scanner').classList.add('typing');padShow(true);refresh()});
-        i.addEventListener('blur',()=>{foc=null;setTimeout(()=>{refresh();if(!foc&&document.activeElement!==iW){$('scanner').classList.remove('typing');padShow(false)}},200)})});
+        i.addEventListener('click',()=>{if(document.activeElement!==i)i.focus()});
+        i.addEventListener('focus',()=>{foc=i;fresh=true;fAt=Date.now();$('scanner').classList.add('typing');padShow(true);refresh()});
+        i.addEventListener('blur',()=>{if(Date.now()-fAt<600&&(!document.activeElement||document.activeElement===document.body)){setTimeout(()=>{if(!foc)i.focus()},0);return}foc=null;setTimeout(()=>{refresh();if(!foc&&document.activeElement!==iW){$('scanner').classList.remove('typing');padShow(false)}},200)})});
       sc.ui={fill:()=>{const o=sc.ocr||{};if(o.state==='ok'&&!sc.userEdit){const d=(o.date||'').split('.'),a=(o.amt||'').split('.');iT.value=dg(d[2]);iM.value=dg(d[1]);iJ.value=dg(d[0]);iF.value=dg(a[0]);iR.value=dg(a[1])}upd();if(o.state==='fail')st.textContent='Nicht lesbar: bitte von Hand eintragen.';refresh()}};
       const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px;margin-top:6px';r1.append(wT,wM,wJ);
       const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px;margin-top:6px';r2.append(wF,wR);
