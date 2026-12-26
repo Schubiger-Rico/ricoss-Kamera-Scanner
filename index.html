@@ -51,7 +51,7 @@ h1{font-size:20px;margin:0 0 10px}
 </header>
 <div class="actions" id="newAlb" hidden style="padding:0 14px 8px"><input id="newAlbIn" maxlength="24" placeholder="Name des neuen Albums" aria-label="Neues Album" style="flex:1;font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px"><button id="newAlbOk">Hinzufügen</button></div>
 <div class="tiles"><button class="tile" id="tFoto"><b>Foto</b></button><button class="tile" id="tScan"><b>Scanner</b></button></div>
-<button id="btnSet" style="margin:10px 0 0;padding:10px 16px">Einstellungen (Album, Info an …)</button>
+<button id="btnSet" hidden style="margin:10px 0 0;padding:10px 16px">Einstellungen (Album, Info an …)</button>
 <div class="actions" data-row>
   <button class="big pri" id="btnShoot">Foto aufnehmen</button>
   <button class="big" id="btnPick">Aus Fotos wählen (mehrere)</button>
@@ -67,8 +67,8 @@ h1{font-size:20px;margin:0 0 10px}
 </div>
 <section class="preset"><div class="col" id="hrd"></div><div class="ptxt">Räder drehen<br><small>Voreinstellung für jedes neue Foto. Wert antippen = zurücksetzen.</small></div><div class="row3" id="hwh"></div></section>
 <div class="filters" id="filters"></div>
-<div class="note">HDR: 3 Fotos vom selben Motiv machen (dunkel, normal, hell), ruhig halten, dann hier zusammenfügen. Selfie und Makro werden aus den Foto-Daten automatisch erkannt. Bilder bleiben im Album dieser Seite. In die Fotos-App: Bild öffnen, gedrückt halten, «Zu Fotos hinzufügen».</div>
-<div id="selBar" class="row2" hidden><button id="selTgl">Auswählen</button><button id="selAll" hidden>Alle</button><button id="selDel" hidden class="danger">Löschen</button></div>
+<div class="note" hidden>HDR: 3 Fotos vom selben Motiv machen (dunkel, normal, hell), ruhig halten, dann hier zusammenfügen. Selfie und Makro werden aus den Foto-Daten automatisch erkannt. Bilder bleiben im Album dieser Seite. In die Fotos-App: Bild öffnen, gedrückt halten, «Zu Fotos hinzufügen».</div>
+<div id="selBar" class="row2" hidden><button id="selTgl">Auswählen</button><button id="selAll" hidden>Alle</button><button id="selCp" hidden>Kopieren</button><button id="selMv" hidden>Verschieben</button><button id="selDel" hidden class="danger">Löschen</button></div>
 <div id="gallery" class="grid"></div>
 <div id="empty" class="empty" hidden>Noch keine Fotos in diesem Album.</div>
 
@@ -107,7 +107,7 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 #albums,#newAlb{display:none!important}
 #eFmt{display:none}
 .tiles{display:flex;gap:10px;padding:4px 14px 10px}
-.row2{display:flex;gap:8px;padding:6px 14px}.row2 button{padding:7px 14px;font-size:14px}button.danger{color:#fff!important;background:#d0302f!important;border-color:#d0302f!important}.cell.sel img,.cell.sel video{outline:3px solid var(--ac);outline-offset:-3px;opacity:.75}.chk{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#000a;color:#04210a;font-weight:800;text-align:center;line-height:20px;font-size:15px}.cell.sel .chk{background:var(--ac);border-color:var(--ac)}.cell{position:relative}.delx{position:absolute;top:6px;right:6px;padding:2px 9px!important;min-width:30px;border-radius:999px!important;background:#000a!important;color:#fff;border:1px solid #fff4!important;font-size:14px;line-height:22px}.delx.arm{background:#d0302f!important;border-color:#d0302f!important;font-weight:700}
+.row2{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px}.row2 button{padding:7px 14px;font-size:14px}button.danger{color:#fff!important;background:#d0302f!important;border-color:#d0302f!important}.cell.sel img,.cell.sel video{outline:3px solid var(--ac);outline-offset:-3px;opacity:.75}.chk{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#000a;color:#04210a;font-weight:800;text-align:center;line-height:20px;font-size:15px}.cell.sel .chk{background:var(--ac);border-color:var(--ac)}.cell{position:relative}.delx{position:absolute;top:6px;right:6px;padding:2px 9px!important;min-width:30px;border-radius:999px!important;background:#000a!important;color:#fff;border:1px solid #fff4!important;font-size:14px;line-height:22px}.delx.arm{background:#d0302f!important;border-color:#d0302f!important;font-weight:700}
 .tile{flex:1;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
 .tile b{display:block;font-size:18px}.tile small{color:var(--mut)}
 .tile{border:1.5px solid #74e84888!important;color:var(--ac);background:#74e84812!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#04210a;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#04210a}
@@ -123,8 +123,9 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 #after.show{display:block}
 a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;border-radius:10px;padding:10px 14px;text-decoration:none}
 .dk{min-width:78px!important;padding:6px 9px!important}
-#dock{gap:6px!important}
-.grid{padding-bottom:130px!important}
+#dock{gap:8px!important}
+.dk{flex:1;min-width:0!important;padding:14px 12px!important;border-radius:18px!important;min-height:70px}.dk small{font-size:11px!important}.dk b{font-size:19px!important;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{padding-bottom:150px!important}
 #dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:24px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b0b0c 55%);z-index:5;pointer-events:none}
 .dk{pointer-events:auto;background:rgba(30,30,34,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 12px;min-width:96px;text-align:left}
 .dk{border:1px solid #74e84888!important;background:rgba(20,32,18,.85)!important}.dk b{color:var(--ac)}
@@ -155,7 +156,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v17 · ohne Webling</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v18 · Albumziele</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -172,6 +173,8 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
 <div id="toast"></div>
 
 <script>
+let ALBDEST={};try{ALBDEST=JSON.parse(localStorage.getItem('fc-albdest')||'{}')||{}}catch(e){ALBDEST={}}
+const adSave=()=>{try{localStorage.setItem('fc-albdest',JSON.stringify(ALBDEST))}catch(e){}};
 let ALBUMS=['Privat','Judo'];
 try{const x=JSON.parse(localStorage.getItem('fc-albums')||'null');if(Array.isArray(x)&&x.length)ALBUMS=x}catch(e){}
 const $=id=>document.getElementById(id);
@@ -228,14 +231,14 @@ async function drawGallery(){
   urls.forEach(URL.revokeObjectURL);urls=[];
   const all=(await dbAll()).filter(p=>p.album===album).filter(p=>filt==='Alle'||(filt==='Foto'&&p.kind!=='video')||(filt==='Video'&&p.kind==='video')||p.tag===filt||normM(p.motiv)===filt).sort((a,b)=>b.date-a.date);
   const g=$('gallery');g.innerHTML='';$('empty').hidden=all.length>0;
-  $('selBar').hidden=!all.length;$('selTgl').textContent=selMode?'Fertig':'Auswählen';$('selAll').hidden=!selMode;$('selDel').hidden=!selMode;$('selDel').textContent=delArm?'Wirklich '+selSet.size+' löschen?':'Löschen'+(selSet.size?' ('+selSet.size+')':'');window.__all=all;
+  $('selBar').hidden=!all.length;$('selTgl').textContent=selMode?'Fertig':'Auswählen';$('selAll').hidden=!selMode;$('selDel').hidden=!selMode;$('selCp').hidden=!selMode;$('selMv').hidden=!selMode;$('selDel').textContent=delArm?'Wirklich '+selSet.size+' löschen?':'Löschen'+(selSet.size?' ('+selSet.size+')':'');window.__all=all;
   all.forEach(p=>{
     const u=URL.createObjectURL(p.blob);urls.push(u);const cell=document.createElement('div');cell.className='cell';
     let m;if(p.kind==='video'){m=document.createElement('video');m.src=u+'#t=0.1';m.preload='metadata';m.muted=true;m.playsInline=true}else{m=document.createElement('img');m.src=u;m.alt='Foto'}
     m.onclick=()=>{if(selMode){selSet.has(p.id)?selSet.delete(p.id):selSet.add(p.id);drawGallery()}else openViewer(p)};cell.appendChild(m);
     if(selMode&&selSet.has(p.id))cell.classList.add('sel');if(selMode){const c=document.createElement('span');c.className='chk';c.textContent=selSet.has(p.id)?'✓':'';cell.appendChild(c)}
     if(p.name)m.title=p.name;
-    {const bd=document.createElement('span');bd.className='badge';bd.textContent=(p.name?p.name.slice(-3)+' ':'')+[p.kind==='video'?'Video':'',p.tag,p.motiv,p.pdf?'PDF':''].filter(Boolean).join(' · ');cell.appendChild(bd)}
+    {const bd=document.createElement('span');bd.className='badge';bd.textContent=(p.name?p.name.slice(-3)+' ':'')+[p.kind==='video'?'Video':'',p.tag,p.motiv,p.pdf?'PDF':'',p.up?'☁✓':''].filter(Boolean).join(' · ');cell.appendChild(bd)}
     if(!selMode){const x=document.createElement('button');x.className='delx';x.textContent='✕';x.setAttribute('aria-label','Löschen');let armed=0;
      x.onclick=async e=>{e.stopPropagation();if(!armed){armed=1;x.textContent='Löschen?';x.classList.add('arm');setTimeout(()=>{armed=0;x.textContent='✕';x.classList.remove('arm')},3000);return}
        await dbDel(p.id);toast('Gelöscht');drawGallery()};cell.appendChild(x)}
@@ -244,6 +247,22 @@ async function drawGallery(){
 }
 $('selTgl').onclick=()=>{selMode=!selMode;selSet.clear();delArm=0;drawGallery()};
 $('selAll').onclick=()=>{const all=window.__all||[];if(selSet.size===all.length)selSet.clear();else all.forEach(p=>selSet.add(p.id));delArm=0;drawGallery()};
+async function moveCopy(move){
+  const all=window.__all||[];const items=selSet.size?all.filter(p=>selSet.has(p.id)):all;if(!items.length){toast('Nichts da');return}
+  const what=(selSet.size?items.length+' ausgewählte':'Ganzes Album: '+items.length)+' Datei(en)';
+  const opts=[...ALBUMS.filter(a=>a!==album).map(a=>['a:'+a,'Album '+a]),['pc','pCloud-Ordner …']];
+  const v=await pickWheel((move?'Verschieben':'Kopieren')+' · '+what,opts,opts[0][0]);if(!v)return;
+  if(v.startsWith('a:')){const t=v.slice(2);
+    for(const p of items){if(move){p.album=t;p.up=0;p.name=await nextName(t,p.date);await dbPut(p)}else{const c={...p,id:Date.now()+'-'+Math.random().toString(36).slice(2,6),album:t,up:0};c.name=await nextName(t,p.date);await dbPut(c)}}
+    toast(items.length+' Datei(en) '+(move?'verschoben':'kopiert')+' nach «'+t+'»');selMode=false;selSet.clear();drawGallery();return}
+  if(!pcTok()){toast('Zuerst pCloud verbinden');pcMenu();return}
+  let fid=null,fn='';
+  if(ALBDEST[album]&&ALBDEST[album].t==='pcloud'){const u=await pickWheel('Ziel',[['cur','Ordner des Albums ('+ALBDEST[album].name+')'],['new','Anderen Ordner wählen …']],'cur');if(!u)return;if(u==='cur'){fid=ALBDEST[album].id;fn=ALBDEST[album].name}}
+  if(fid===null){await pcFolder((id,nm)=>{fid=id;fn=nm});if(fid===null)return}
+  if(move){const ok=await pickWheel(items.length+' Datei(en) nach pCloud «'+fn+'» verschieben und hier löschen?',[['n','Abbrechen'],['y','Ja, verschieben']],'n');if(ok!=='y')return}
+  let good=0,bad=0;for(let i=0;i<items.length;i++){toast('pCloud '+(i+1)+'/'+items.length+' …');try{await pcUpload(items[i],fid);good++;if(move)await dbDel(items[i].id);else{items[i].up=1;await dbPut(items[i])}}catch(e){bad++}}
+  toast(good+' in pCloud «'+fn+'»'+(bad?', '+bad+' fehlgeschlagen (bleiben hier)':'')+(move&&good?', hier gelöscht':''));selMode=false;selSet.clear();drawGallery()}
+$('selCp').onclick=()=>moveCopy(false);$('selMv').onclick=()=>moveCopy(true);
 $('selDel').onclick=async()=>{if(!selSet.size){toast('Nichts ausgewählt');return}
   if(!delArm){delArm=1;drawGallery();setTimeout(()=>{if(delArm){delArm=0;drawGallery()}},4000);return}
   const n=selSet.size;for(const id of [...selSet])await dbDel(id);selSet.clear();delArm=0;selMode=false;toast(n+' gelöscht');drawGallery()};
@@ -269,13 +288,21 @@ $('btnVid').onclick=()=>$('inVid').click();
 $('btnHdr').onclick=()=>$('inHdr').click();
 for(const id of['inShoot','inPick','inVid'])$(id).onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(type==='scan'&&id!=='inVid')scanOpen(fs,true);else handleFiles(fs)};
 $('inHdr').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length<2)toast('Bitte 2 bis 5 Fotos wählen');else mergeHDR(fs)};
+async function autoUp(p){const d=ALBDEST[p.album];if(!d||d.t!=='pcloud')return;
+  if(!pcTok()){toast('pCloud nicht verbunden: Foto nur in der App');return}
+  try{await pcUpload(p,d.id);p.up=1;await dbPut(p);toast('In pCloud: '+d.name);drawGallery()}catch(e){toast('pCloud-Upload fehlgeschlagen: '+((e&&e.message)||'?'))}}
+async function albDestMenu(a){const cur=(ALBDEST[a]&&ALBDEST[a].t)||'app';
+  const v=await pickWheel('Speicherort «'+a+'»',[['app','Nur in der App'],['pcloud','pCloud-Ordner'+(ALBDEST[a]?' ('+ALBDEST[a].name+')':' wählen …')]],cur);if(!v)return;
+  if(v==='app'){delete ALBDEST[a];adSave();toast('«'+a+'»: nur in der App');return}
+  if(!pcTok()){toast('Zuerst pCloud verbinden (Scanner, Speicherort)');pcMenu();return}
+  await pcFolder((id,nm)=>{ALBDEST[a]={t:'pcloud',id,name:nm};adSave();toast('«'+a+'» → pCloud: '+nm)})}
 async function handleFiles(fs){
   const vids=fs.filter(f=>f.type.startsWith('video')||/\.(mov|mp4|m4v)$/i.test(f.name)),ims=fs.filter(f=>!vids.includes(f));
-  for(const v of vids){const t=Date.now();await dbPut({id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:v,date:t,kind:'video',tag:'',motiv:await motivOf(v,'video'),pdf:null,name:await nextName(album,t)})}
+  for(const v of vids){const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:v,date:t,kind:'video',tag:'',motiv:await motivOf(v,'video'),pdf:null,name:await nextName(album,t)};await dbPut(o);autoUp(o)}
   if(ims.length>1){
     for(const f of ims){const ex=await readExif(f);const tag=ex.lens&&/front|vorder/i.test(ex.lens)?'Selfie':(ex.dist>0&&ex.dist<.15?'Makro':'');
       let motiv='';try{motiv=detectMotiv(await loadImg(f))}catch(e){}
-      const t=Date.now();await dbPut({id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:f,date:t,kind:'photo',tag,motiv,pdf:null,name:await nextName(album,t)})}
+      const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:f,date:t,kind:'photo',tag,motiv,pdf:null,name:await nextName(album,t)};await dbPut(o);autoUp(o)}
   }
   const n=vids.length+(ims.length>1?ims.length:0);
   if(n){toast(n+' Datei(en) in «'+album+'» gesichert');drawGallery()}
@@ -483,21 +510,21 @@ function buildHome(){
 const PC_APPID='HMBP0f2O7r8',PC_DEFAULT='2.3.4 Rechnung bezahlen';
 const pcHost=()=>ls('fc-pchost','api.pcloud.com'),pcTok=()=>ls('fc-pctok','');
 async function pcGet(m,params,tmo){const u=new URL('https://'+pcHost()+'/'+m);Object.entries(params||{}).forEach(([k,v])=>u.searchParams.set(k,v));u.searchParams.set('access_token',pcTok());const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),tmo||20000);let r,j;try{r=await fetch(u,{referrerPolicy:'no-referrer',signal:ac.signal});j=await r.json()}catch(e){throw new Error(e&&e.name==='AbortError'?'Keine Antwort von pCloud (Zeitüberschreitung)':'Verbindung zu pCloud fehlgeschlagen ('+(e&&e.message||e)+')')}finally{clearTimeout(tm)}if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
-async function pcUploadLink(o,code){let last='';for(const h of ['eapi.pcloud.com','api.pcloud.com']){try{const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');const u=new URL('https://'+h+'/uploadtolink');u.searchParams.set('code',code);u.searchParams.set('nopartial','1');
+async function pcUploadLink(o,code){let last='';for(const h of ['eapi.pcloud.com','api.pcloud.com']){try{const fd=new FormData();fd.append('file',o.kind==='scan'?o.pdf:o.blob,o.name+extOf(o));const u=new URL('https://'+h+'/uploadtolink');u.searchParams.set('code',code);u.searchParams.set('nopartial','1');
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let r;try{r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer',signal:ac.signal})}finally{clearTimeout(tm)}const j=await r.json();if(j.result===0)return j;last=j.error||('Fehler '+j.result)}catch(e){last=e&&e.name==='AbortError'?'Zeitüberschreitung':(e&&e.message||String(e))}}
   throw new Error('Upload-Link: '+last)}
-async function pcUpload(o){const lk=ls('fc-pclink','');if(lk)return pcUploadLink(o,lk);const fid=ls('fc-pcfolder','');if(!pcTok()||fid==='')throw new Error('pCloud nicht eingerichtet');
-  const fd=new FormData();fd.append('file',o.pdf,o.name+'.pdf');
+async function pcUpload(o,fidOv){const lk=fidOv?'':ls('fc-pclink','');if(lk)return pcUploadLink(o,lk);const fid=fidOv!==undefined?String(fidOv):ls('fc-pcfolder','');if(!pcTok()||fid==='')throw new Error('pCloud nicht eingerichtet');
+  const fd=new FormData();fd.append('file',o.kind==='scan'?o.pdf:o.blob,o.name+extOf(o));
   const u=new URL('https://'+pcHost()+'/uploadfile');u.searchParams.set('folderid',fid);u.searchParams.set('nopartial','1');u.searchParams.set('renameifexists','1');u.searchParams.set('access_token',pcTok());
   const r=await fetch(u,{method:'POST',body:fd,referrerPolicy:'no-referrer'});const j=await r.json();
   if(j.result!==0){if(j.result===1000||j.result===2000||j.result===2094)throw new Error('Anmeldung abgelaufen, bitte neu verbinden');throw new Error(j.error||('Fehler '+j.result))}return j}
-async function pcFolder(){let id=0;const stack=[];
+async function pcFolder(cb){let id=0;const stack=[];
   for(;;){let j;toast('Lade pCloud-Ordner …');try{j=await pcGet('listfolder',{folderid:id,nofiles:1})}catch(e){alert('pCloud-Ordner konnten nicht geladen werden:\n'+(e&&e.message||e)+'\nServer: '+pcHost());return}
     if(!j||!j.metadata){alert('pCloud: leere Antwort');return}
     const subs=(j.metadata.contents||[]).filter(c=>c.isfolder),nm=id===0?'pCloud':j.metadata.name;
     const v=await pickWheel(nm,[['__sel','✓ Diesen Ordner wählen'],...(stack.length?[['__up','↑ Zurück']]:[]),...subs.map(c=>['f'+c.folderid,c.name])],'__sel');
     if(v===null||v===undefined)return;
-    if(v==='__sel'){sv('fc-pcfolder',String(id));sv('fc-pcfname',nm);sv('fc-scandest','pcloud');updateDock();toast('Ordner: '+nm);return}
+    if(v==='__sel'){if(cb){cb(String(id),nm);return}sv('fc-pcfolder',String(id));sv('fc-pcfname',nm);sv('fc-scandest','pcloud');updateDock();toast('Ordner: '+nm);return}
     if(v==='__up')id=stack.pop();else{stack.push(id);id=+v.slice(1)}}}
 async function pcAutoFind(){toast('Suche Ordner «'+PC_DEFAULT+'» …');
   const want=PC_DEFAULT.toLowerCase();let lvl=[0],part=null,calls=0;
@@ -532,7 +559,7 @@ function updateDock(){
   $('dkTyp').querySelector('b').textContent=(TYPES.find(t=>t[0]===type)||TYPES[0])[1];
   $('dkMod').querySelector('b').textContent=modeLabel(mode);
   $('dkCon').querySelector('b').textContent=curContact()?curContact().n:'Aus';
-  {const only=type==='scan';['dkAlb','dkTyp','dkMod'].forEach(i=>$(i).hidden=only)}
+  {const only=type==='scan';['dkAlb','dkTyp','dkMod'].forEach(i=>$(i).hidden=only);$('dkCon').hidden=!only}
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
 function renderActions(){
@@ -542,7 +569,8 @@ function renderActions(){
   document.querySelectorAll('[data-row]').forEach(r=>{r.hidden=![...r.querySelectorAll('button')].some(b=>!b.hidden)});
 }
 async function pickAlbum(){
-  const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a]),['__new','＋ Neues Album …']],album);if(v===null)return;
+  const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a+(ALBDEST[a]?'  ☁':'')]),['__new','＋ Neues Album …'],['__dest','⚙ Speicherort von «'+album+'»']],album);if(v===null)return;
+  if(v==='__dest'){await albDestMenu(album);return}
   if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
   sv('fc-album',album);updateDock();drawGallery();
 }
@@ -597,7 +625,7 @@ $('eSave').onclick=()=>{
     const alb=$('eAlb').value;
     const t=Date.now(),o={id:t+'-'+Math.random().toString(36).slice(2,6),album:alb,blob:b,date:t,pdf:null,kind:'photo',tag:curTag,motiv:curMotiv,name:await nextName(alb,t)};
     if($('eFmt').value==='pdf'){try{o.pdf=await makePDF(b,big.width,big.height)}catch(e){toast('PDF fehlgeschlagen, JPG gesichert')}}
-    await dbPut(o);$('editor').classList.remove('show');album=alb;try{localStorage.setItem('fc-album',alb)}catch(e){}drawAlbums();toast('Gesichert in «'+alb+'»');drawGallery();openViewer(o);afterSave(o);
+    await dbPut(o);autoUp(o);$('editor').classList.remove('show');album=alb;try{localStorage.setItem('fc-album',alb)}catch(e){}drawAlbums();toast('Gesichert in «'+alb+'»');drawGallery();openViewer(o);afterSave(o);
   },'image/jpeg',.92);
 };
 
