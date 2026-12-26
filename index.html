@@ -135,6 +135,7 @@ a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;borde
 #sheet.show{display:flex}
 #scanner.typing .stage,#scanner.typing #scGo,#scanner.typing #scSt,#scanner.typing #scDd{display:none}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}button,input,label{touch-action:manipulation}
+.tile.on{border:4px solid #ff3b42!important;box-shadow:0 0 0 2px #ff3b4255}
 #sheet.top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 24px)}#sheet.top .sh{border-radius:18px;margin:0 12px;width:calc(100% - 24px)}
 .sh{width:100%;background:#17171a;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh h3{margin:0 0 4px;text-align:center;font-size:13px;color:var(--mut);font-weight:500}
@@ -156,7 +157,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v21 · Auto-Update</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v22 · Foto vorgewählt</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -991,7 +992,7 @@ async function buildScanPdf(){
 $('scBack').onclick=()=>{sc.pages=[];sc.ocr=null;sc.fd=null;sc.userEdit=false;$('scanner').classList.remove('show')};
 $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
-updateDock();renderActions();
+started=true;type='photo';updateDock();renderActions();
 if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAutoFind())){toast('Ordner nicht gefunden. Bitte wählen');await pcFolder()}},700);
 /* ---------- Erklaerungen: Knopf 2 Sekunden halten ---------- */
 {const st=document.createElement('style');st.textContent='button,.tile,.dk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#helpBox{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;padding:22px}#helpBox.show{display:flex}#helpBox .card{background:var(--panel);border:2px solid var(--ac);border-radius:20px;padding:22px;max-width:460px;width:100%}#helpBox h3{margin:0 0 12px;font-size:26px;color:var(--ac)}#helpBox p{margin:0 0 20px;font-size:20px;line-height:1.45;color:var(--tx)}#helpBox button{width:100%;padding:16px;font-size:20px;font-weight:700;border-radius:14px;background:var(--ac);color:#04210f;border:0}';document.head.appendChild(st)}
