@@ -156,7 +156,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v18 · Albumziele</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v19 · Erklärungen</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -993,6 +993,62 @@ $('scSave').onclick=scanSave;
 $('inScanAdd').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)scanOpen(fs,false)};
 updateDock();renderActions();
 if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAutoFind())){toast('Ordner nicht gefunden. Bitte wählen');await pcFolder()}},700);
+/* ---------- Erklaerungen: Knopf 2 Sekunden halten ---------- */
+{const st=document.createElement('style');st.textContent='button,.tile,.dk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#helpBox{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;padding:22px}#helpBox.show{display:flex}#helpBox .card{background:var(--panel);border:2px solid var(--ac);border-radius:20px;padding:22px;max-width:460px;width:100%}#helpBox h3{margin:0 0 12px;font-size:26px;color:var(--ac)}#helpBox p{margin:0 0 20px;font-size:20px;line-height:1.45;color:var(--tx)}#helpBox button{width:100%;padding:16px;font-size:20px;font-weight:700;border-radius:14px;background:var(--ac);color:#04210f;border:0}';document.head.appendChild(st)}
+const HELP_ID={
+ tFoto:['Foto','Hier machst du Fotos und Videos. Sie werden im gewählten Album gespeichert.'],
+ tScan:['Scanner','Fotografiert ein Blatt, schneidet es zu und macht ein PDF. Datum und Betrag kommen in den Dateinamen.'],
+ btnShoot:['Foto aufnehmen','Nimmt ein neues Foto auf.'],
+ btnPick:['Aus Fotos wählen','Wählt mehrere Bilder oder Videos aus deiner Fotos-App aus.'],
+ btnVid:['Video aufnehmen','Nimmt ein Video auf.'],
+ btnHdr:['HDR','Wähle 2 bis 5 Fotos vom selben Motiv, zum Beispiel dunkel, normal und hell. Daraus entsteht ein ausgewogenes Bild.'],
+ dkAlb:['Album','Hier wählst du das Album, zum Beispiel Privat oder Judo. Ganz unten in der Liste legst du fest, wo das Album gespeichert wird: nur in der App oder in einem pCloud-Ordner.'],
+ dkTyp:['Typ','Wähle, was du aufnimmst: Foto, Video oder HDR.'],
+ dkMod:['Modus','So bereitet die Kamera das Bild auf, zum Beispiel Auto, Sport, Landschaft oder manuell mit Drehrädern für Zeit, ISO und Blende.'],
+ dkCon:['Info an','Wer nach dem Speichern per WhatsApp informiert wird. «Aus» heisst keine Info.'],
+ selTgl:['Auswählen','Du tippst mehrere Bilder an und kannst sie dann kopieren, verschieben oder löschen.'],
+ selAll:['Alle','Wählt alle Bilder des Albums aus. Nochmal tippen hebt die Auswahl auf.'],
+ selCp:['Kopieren','Kopiert die gewählten Bilder in ein anderes Album oder nach pCloud. Ohne Auswahl wird das ganze Album kopiert.'],
+ selMv:['Verschieben','Verschiebt die gewählten Bilder in ein anderes Album oder nach pCloud. Ohne Auswahl wird das ganze Album verschoben.'],
+ selDel:['Löschen','Löscht die gewählten Bilder. Du musst zweimal tippen, damit nichts aus Versehen verschwindet.'],
+ scBack:['Abbrechen','Bricht den Scan ab. Nichts wird gespeichert.'],
+ scSave:['PDF sichern','Speichert das PDF mit den bisherigen Seiten.'],
+ afShare:['Teilen','Öffnet das Teilen-Menü. Dort kannst du das Bild in die Fotos-App, in Dateien oder in pCloud sichern.']
+};
+const HELP_TXT=[
+ [/^Abbrechen/,'Abbrechen','Bricht ab. Nichts wird gespeichert.'],
+ [/^Anderer Speicherort/,'Anderer Speicherort','Wähle, wohin dieses PDF gespeichert wird: nur in der App, direkt in pCloud, über das Teilen-Menü oder als Datei.'],
+ [/in pCloud sichern/i,'In pCloud sichern','Speichert das PDF mit dem Namen Datum-Betrag direkt in deinem pCloud-Ordner.'],
+ [/in der App sichern/i,'In der App sichern','Speichert das PDF nur hier in der App.'],
+ [/sichern und teilen/i,'Sichern und teilen','Speichert das PDF und öffnet das Teilen-Menü.'],
+ [/als datei sichern/i,'Als Datei sichern','Speichert das PDF als Datei auf dein Gerät.'],
+ [/^Ja\b/,'Ja','Ja: Du scannst noch eine weitere Seite. Alle Seiten kommen in ein PDF.'],
+ [/^Nein\b/,'Nein','Nein: Es gibt keine weitere Seite. Weiter zu Datum und Betrag.'],
+ [/^Zuschneiden/,'Zuschneiden','Schneidet das Blatt entlang des Rahmens zu.'],
+ [/^Ecken ändern/,'Ecken ändern','Du ziehst die vier Ecken selbst an den Rand des Blatts.'],
+ [/^Ganzes Bild/,'Ganzes Bild','Nimmt das ganze Foto ohne Zuschneiden.'],
+ [/^Neu erkennen/,'Neu erkennen','Sucht den Rand des Blatts noch einmal automatisch.'],
+ [/^Drehen/,'Drehen','Dreht das Bild um eine Vierteldrehung.'],
+ [/^Kopfüber/,'Kopfüber','Dreht das Bild um 180 Grad, wenn es auf dem Kopf steht.'],
+ [/^Wirklich|^Löschen/,'Löschen','Löscht die gewählten Bilder. Du musst zweimal tippen.'],
+ [/^Ja, WhatsApp/,'WhatsApp','Öffnet WhatsApp mit einer fertigen Nachricht an deinen Kontakt.'],
+ [/^OK$/,'OK','Bestätigt deine Eingabe und geht zum nächsten Feld.']
+];
+function helpFor(el){if(el.id&&HELP_ID[el.id])return HELP_ID[el.id];
+  if(el.classList.contains('delx'))return['Löschen','Löscht dieses Bild. Zweimal tippen nötig.'];
+  if(el.closest('#albums'))return['Album','Zeigt die Bilder dieses Albums.'];
+  if(el.closest('#filters'))return['Filter','Zeigt nur Bilder dieser Art, zum Beispiel nur Fotos oder nur Videos.'];
+  const t=(el.textContent||'').trim();for(const [re,a,b] of HELP_TXT)if(re.test(t))return[a,b];return null}
+function helpShow(a,b){let h=$('helpBox');if(!h){h=document.createElement('div');h.id='helpBox';h.innerHTML='<div class="card"><h3></h3><p></p><button id="helpOk">Verstanden</button></div>';document.body.appendChild(h);$('helpOk').onclick=()=>h.classList.remove('show')}
+  h.querySelector('h3').textContent=a;h.querySelector('p').textContent=b;h.classList.add('show')}
+{let tm=null,sx=0,sy=0,until=0;
+ document.addEventListener('pointerdown',e=>{clearTimeout(tm);tm=null;const el=e.target.closest&&e.target.closest('button,.tile,.dk');if(!el||el.closest('#helpBox'))return;const h=helpFor(el);if(!h)return;sx=e.clientX;sy=e.clientY;
+  tm=setTimeout(()=>{tm=null;until=Date.now()+1500;try{navigator.vibrate&&navigator.vibrate(30)}catch(x){}helpShow(h[0],h[1])},2000)},true);
+ const off=()=>{clearTimeout(tm);tm=null};document.addEventListener('pointerup',off,true);document.addEventListener('pointercancel',off,true);
+ document.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12))off()},true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('button,.tile,.dk'))e.preventDefault()},true);
+ document.addEventListener('click',e=>{if(Date.now()<until&&!(e.target.closest&&e.target.closest('#helpBox'))){e.stopPropagation();e.preventDefault()}},true)}
+if(!ls('fc-help1','')){setTimeout(()=>{helpShow('Tipp','Halte einen Knopf 2 Sekunden gedrückt. Dann siehst du eine Erklärung dazu.');sv('fc-help1','1')},900)}
 openDB().then(()=>{drawFilters();drawAlbums();drawGallery()});
 </script>
 </body>
