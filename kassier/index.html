@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v46</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none" id="verLbl">Kassier v47</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -1015,7 +1015,16 @@ function onbShow(){
   if(steps.skip){const sk=document.createElement('button');sk.textContent=steps.skipT||'Überspringen';sk.style.cssText='width:100%;padding:13px;font-size:15px;margin-top:10px';sk.onclick=steps.skip;c.append(sk)}
   d.append(c);document.body.append(d)}
 openDB().then(()=>{drawFilters();drawAlbums();drawGallery()});
+
+/* ---------- Automatisch aktualisieren ---------- */
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+{const VRE=/id="verLbl">([^<]*)</;const cur=(document.getElementById('verLbl')||{}).textContent||'';
+ async function chk(auto){try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const nv=(t.match(VRE)||['',''])[1];if(!cur||!nv||nv===cur)return;
+  let k='';try{k=sessionStorage.getItem('upd')||''}catch(e){}if(k===nv)return;try{sessionStorage.setItem('upd',nv)}catch(e){}
+  if(auto){location.reload();return}
+  const b=document.createElement('button');b.textContent='Neue Version '+nv+'. Tippen zum Neuladen';b.style.cssText='position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top));z-index:400;padding:16px;font-size:18px;font-weight:700;border-radius:14px;border:0;background:#fff;color:#000';b.onclick=()=>location.reload();document.body.appendChild(b)}catch(e){}}
+ setTimeout(()=>chk(true),1500);let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(Date.now()-hid>60000)chk(false)})}
+
 if(!window.__pcNew)setTimeout(onbShow,500);
 </script>
 </body>
