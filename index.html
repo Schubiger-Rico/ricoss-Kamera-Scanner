@@ -157,7 +157,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v22 · Foto vorgewählt</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v23 · Timer und Serie</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -283,7 +283,7 @@ $('vMotiv').onchange=async e=>{const p=(await dbAll()).find(x=>x.id===curId);if(
 $('vMove').onchange=async e=>{const p=(await dbAll()).find(x=>x.id===curId);if(p){p.album=e.target.value;p.name=await nextName(p.album,p.date);await dbPut(p);$('vName').textContent=p.name+extOf(p);toast('Verschoben nach '+p.album);drawGallery()}};
 
 /* ---------- Dateien laden ---------- */
-$('btnShoot').onclick=()=>{if(type==='scan')camShoot(false);else $('inShoot').click()};
+$('btnShoot').onclick=()=>{if(type==='scan')camShoot(false);else if(type==='photo')photoCam();else $('inShoot').click()};
 $('btnPick').onclick=()=>$('inPick').click();
 $('btnVid').onclick=()=>$('inVid').click();
 $('btnHdr').onclick=()=>$('inHdr').click();
@@ -855,6 +855,51 @@ function drawOverlay(){
 })();
 
 /* eigene Kamera, ohne Fotos-App */
+/* ---------- Foto-Kamera: Timer, Serie, ohne Rueckfragen ---------- */
+async function photoCam(){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('inShoot').click();return}
+  let face=ls('fc-pface','environment'),stream=null,busy=false,cancel=false,saved=0;
+  const TM=[0,3,5,10],SR=[1,3,5,10,20],IV=[1,2,3,5];
+  const num=(k,d,arr)=>{const v=+ls(k,String(d));return arr.includes(v)?v:d};
+  let tm=num('fc-ptimer',0,TM),sr=num('fc-pser',1,SR),iv=num('fc-piv',1,IV);
+  const d=document.createElement('div');d.id='pcam';d.style.cssText='position:fixed;inset:0;z-index:70;background:#000;display:flex;flex-direction:column';
+  const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;v.style.cssText='flex:1;min-height:0;width:100%;object-fit:contain;background:#000';
+  const top=document.createElement('div');top.style.cssText='position:absolute;left:0;right:0;top:0;display:flex;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 10px 10px;background:linear-gradient(#000c,transparent);z-index:2';
+  const mk=(id,fn)=>{const b=document.createElement('button');b.id=id;b.type='button';b.style.cssText='flex:1;padding:14px 4px;font-size:18px;font-weight:700;border-radius:14px;background:#000a;color:#fff;border:2px solid var(--ac);line-height:1.15';b.onclick=fn;return b};
+  const bT=mk('pcTm',()=>{tm=TM[(TM.indexOf(tm)+1)%TM.length];sv('fc-ptimer',String(tm));lab()});
+  const bS=mk('pcSr',()=>{sr=SR[(SR.indexOf(sr)+1)%SR.length];sv('fc-pser',String(sr));lab()});
+  const bI=mk('pcIv',()=>{iv=IV[(IV.indexOf(iv)+1)%IV.length];sv('fc-piv',String(iv));lab()});
+  const lab=()=>{bT.innerHTML='Timer<br>'+(tm?tm+' s':'Aus');bS.innerHTML='Serie<br>'+(sr===1?'Einzeln':sr+' Fotos');bI.innerHTML='Abstand<br>'+iv+' s';bI.style.opacity=sr===1?.4:1};
+  top.append(bT,bS,bI);
+  const cd=document.createElement('div');cd.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:#fff;text-shadow:0 0 30px #000;z-index:3;pointer-events:none';
+  const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s';
+  const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:16px 18px calc(env(safe-area-inset-bottom) + 22px);background:#000';
+  const done=mk('pcDone',()=>{cancel=true;stop();drawGallery()});done.textContent='Fertig';done.style.cssText+=';flex:none;min-width:110px;padding:16px 10px;border-color:#fff';
+  const sh=document.createElement('button');sh.id='pcShut';sh.type='button';sh.setAttribute('aria-label','Foto aufnehmen');sh.style.cssText='width:84px;height:84px;border-radius:50%!important;background:var(--ac)!important;border:5px solid #fff!important;padding:0;color:#04210f;font-size:15px;font-weight:800';
+  const fp=mk('pcFlip',async()=>{if(busy)return;face=face==='user'?'environment':'user';sv('fc-pface',face);await start()});fp.textContent='Wechseln';fp.style.cssText+=';flex:none;min-width:110px;padding:16px 10px';
+  const cnt=document.createElement('div');cnt.style.cssText='position:absolute;left:0;right:0;bottom:130px;text-align:center;font-size:22px;font-weight:800;color:#fff;text-shadow:0 0 8px #000;z-index:2';
+  bar.append(done,sh,fp);d.append(v,top,cd,fl,cnt,bar);document.body.append(d);lab();
+  function stop(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()}
+  async function start(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:3840},height:{ideal:2160}}})}
+    catch(e){alert('Kamera nicht erlaubt oder nicht verfügbar:\n'+(e&&e.message||e));stop();return}
+    v.srcObject=stream;try{await v.play()}catch(e){}
+    try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}}
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function snap(){if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+    fl.style.opacity=.85;setTimeout(()=>fl.style.opacity=0,120);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!b)return false;
+    const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:b,date:t,kind:'photo',tag:face==='user'?'Selfie':'',motiv:'',pdf:null,name:await nextName(album,t)};
+    await dbPut(o);saved++;autoUp(o);motivOf(b,'photo').then(m=>{o.motiv=m;dbPut(o)}).catch(()=>{});return true}
+  sh.onclick=async()=>{
+    if(busy){cancel=true;return}
+    busy=true;cancel=false;sh.textContent='Stopp';
+    try{
+      for(let s=tm;s>0&&!cancel;s--){cd.style.display='flex';cd.textContent=s;await wait(1000)}cd.style.display='none';
+      for(let i=0;i<sr&&!cancel;i++){cnt.textContent=sr>1?'Foto '+(i+1)+' von '+sr:'';const ok=await snap();if(!ok){toast('Kamera startet noch');break}cnt.textContent='Gespeichert: '+saved;if(i<sr-1)await wait(iv*1000)}
+    }finally{busy=false;cancel=false;cd.style.display='none';sh.textContent='';cnt.textContent=saved?'Gespeichert: '+saved+' (Album «'+album+'»)':''}};
+  await start();
+}
 async function camShoot(add){
   const fallback=()=>$(add?'inScanAdd':'inShoot').click();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallback();return}
@@ -1014,7 +1059,12 @@ const HELP_ID={
  selDel:['Löschen','Löscht die gewählten Bilder. Du musst zweimal tippen, damit nichts aus Versehen verschwindet.'],
  scBack:['Abbrechen','Bricht den Scan ab. Nichts wird gespeichert.'],
  scSave:['PDF sichern','Speichert das PDF mit den bisherigen Seiten.'],
- afShare:['Teilen','Öffnet das Teilen-Menü. Dort kannst du das Bild in die Fotos-App, in Dateien oder in pCloud sichern.']
+ pcTm:['Timer','Wartezeit vor dem ersten Foto. So kannst du dich selbst aufnehmen oder das Handy ruhig hinstellen. Tippen wechselt: Aus, 3, 5, 10 Sekunden.'],
+ pcSr:['Serie','Wie viele Fotos nacheinander gemacht werden, wenn du einmal auf den grünen Knopf tippst. Tippen wechselt: Einzeln, 3, 5, 10, 20 Fotos.'],
+ pcIv:['Abstand','Pause zwischen den Fotos einer Serie: 1, 2, 3 oder 5 Sekunden.'],
+ pcDone:['Fertig','Schliesst die Kamera. Alle Fotos sind schon im Album gespeichert.'],
+ pcFlip:['Wechseln','Wechselt zwischen Rückkamera und Selfie-Kamera.'],
+ pcShut:['Auslöser','Macht das Foto. Mit Timer und Serie startet er die Zeitverzögerung und die Serie. Während es läuft, bricht ein Tipp ab.'], afShare:['Teilen','Öffnet das Teilen-Menü. Dort kannst du das Bild in die Fotos-App, in Dateien oder in pCloud sichern.']
 };
 const HELP_TXT=[
  [/^Abbrechen/,'Abbrechen','Bricht ab. Nichts wird gespeichert.'],
