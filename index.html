@@ -156,7 +156,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v19 · Erklärungen</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none">v20 · Foto-Ansicht</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -563,7 +563,7 @@ function updateDock(){
   if($('eMode'))$('eMode').textContent='Modus: '+modeLabel(mode);
 }
 function renderActions(){
-  const t=type;$('btnShoot').hidden=true;$('btnShoot').textContent=t==='scan'?'Dokument scannen':'Foto aufnehmen';$('tFoto').classList.toggle('on',started&&t==='photo');$('tScan').classList.toggle('on',started&&t==='scan');$('dock').hidden=!started;$('btnVid').hidden=t!=='video';$('btnHdr').hidden=t!=='hdr';$('btnPick').hidden=t==='hdr';
+  const t=type;$('btnShoot').hidden=t!=='photo';$('btnShoot').textContent=t==='scan'?'Dokument scannen':'Foto aufnehmen';$('tFoto').classList.toggle('on',started&&t==='photo');$('tScan').classList.toggle('on',started&&t==='scan');$('dock').hidden=!started;$('btnVid').hidden=t!=='video';$('btnHdr').hidden=t!=='hdr';$('btnPick').hidden=t==='hdr';
   $('btnPick').hidden=(t==='photo'||t==='scan');$('btnPick').textContent=t==='video'?'Videos wählen (mehrere)':t==='scan'?'Aus Fotos scannen':'Aus Fotos wählen (mehrere)';
   $('inPick').accept=t==='video'?'video/*':'image/*,video/*';
   document.querySelectorAll('[data-row]').forEach(r=>{r.hidden=![...r.querySelectorAll('button')].some(b=>!b.hidden)});
@@ -576,7 +576,7 @@ async function pickAlbum(){
 }
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
 $('btnSet').onclick=()=>{started=true;updateDock();renderActions();$('btnSet').hidden=true};
-$('tFoto').onclick=()=>{started=true;type='photo';sv('fc-type',type);updateDock();renderActions();$('inShoot').click()};
+$('tFoto').onclick=()=>{started=true;type='photo';sv('fc-type',type);updateDock();renderActions()};
 $('tScan').onclick=()=>{started=true;type='scan';sv('fc-type',type);updateDock();renderActions();camShoot(false)};
 async function pickMode(){const v=await pickWheel('Modus',MODES,mode);if(v){mode=v;sv('fc-mode',v);updateDock();if($('editor').classList.contains('show'))applyMode()}}
 $('dkCon').onclick=pickContact;$('dkAlb').onclick=pickAlbum;$('dkTyp').onclick=pickType;$('dkMod').onclick=pickMode;$('eMode').onclick=pickMode;
