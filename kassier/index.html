@@ -135,7 +135,7 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 .tile{flex:1;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
 .tile b{display:block;font-size:18px}.tile small{color:var(--mut)}
 .tile{border:1.5px solid #d7141a88!important;color:var(--ac);background:#d7141a12!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#fff;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#fff}
-#scanner.typing .stage{display:none}
+#scanner.typing .stage,#scanner.typing #scGo,#scanner.typing #scSt,#scanner.typing #scDd{display:none}
 #scanner{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:12}
 #scanner.show{display:flex}
 #scOv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -178,7 +178,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v45</div>
+<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none">Kassier v46</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -947,14 +947,14 @@ pn.appendChild(r2);
       sc.ui={fill:()=>{const o=sc.ocr||{};if(o.state==='ok'&&!sc.userEdit){const d=(o.date||'').split('.'),a=(o.amt||'').split('.');iT.value=dg(d[2]);iM.value=dg(d[1]);iJ.value=dg(d[0]);iF.value=dg(a[0]);iR.value=dg(a[1])}upd();if(o.state==='fail')st.textContent='Nicht lesbar: bitte von Hand eintragen.';refresh()}};
       const r1=document.createElement('div');r1.style.cssText='display:flex;gap:8px;margin-top:6px';r1.append(wT,wM,wJ);
       const r2=document.createElement('div');r2.style.cssText='display:flex;gap:8px;margin-top:6px';r2.append(wF,wR);
-      pn.append(lbl('Datum'),r1,lbl('Betrag'),r2,lbl('Für was? (kommt in die WhatsApp-Info)'),iW,st);upd();
+      st.id='scSt';pn.append(lbl('Datum'),r1,lbl('Betrag'),r2,lbl('Für was? (kommt in die WhatsApp-Info)'),iW,st);upd();
       if(!sc.ocr||oc.state==='run')st.textContent='Datum und Betrag werden gelesen …';
       refresh();
       if(!sc.ocr)setTimeout(scanOcr,50);
       const fi=document.createElement('input');fi.id='scFolder';fi.type='hidden';fi.value=ls('fc-scanfolder','')||(ls('fc-pcfname','')&&ls('fc-scandest','app')==='pcloud'?ls('fc-pcfname',''):'');pn.appendChild(fi);
-      const DL={app:'In der App sichern',pcloud:'In pCloud sichern',share:'Sichern und teilen',file:'Als Datei sichern'};goBtn=big(DL[ls('fc-scandest','app')]||'Sichern',scanSave,'');pn.appendChild(goBtn);refresh();
+      const DL={app:'In der App sichern',pcloud:'In pCloud sichern',share:'Sichern und teilen',file:'Als Datei sichern'};goBtn=big(DL[ls('fc-scandest','app')]||'Sichern',scanSave,'');goBtn.id='scGo';pn.appendChild(goBtn);refresh();
       const DN={app:'Nur App',pcloud:'Direkt in pCloud',share:'Menü: pCloud, Dateien …',file:'Als Datei laden'};
-      const dd=btn('Anderer Speicherort  ›',async()=>{const v=await pickWheel('Speichern in',Object.entries(DN),ls('fc-scandest','app'));if(v){sv('fc-scandest',v);scanUI()}});dd.style.cssText='width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:500';pn.appendChild(dd);
+      const dd=btn('Anderer Speicherort  ›',async()=>{const v=await pickWheel('Speichern in',Object.entries(DN),ls('fc-scandest','app'));if(v){sv('fc-scandest',v);scanUI()}});dd.id='scDd';dd.style.cssText='width:100%;margin-top:12px;padding:12px;font-size:14px;font-weight:500';pn.appendChild(dd);
     }
   }
   if(sc.pages.length){const th=document.createElement('div');th.id='scThumbs';sc.pages.forEach((p,i)=>{const d=document.createElement('div'),im=document.createElement('img');im.src=p.c.toDataURL('image/jpeg',.5);const x=document.createElement('button');x.textContent='✕';x.onclick=()=>{sc.pages.splice(i,1);scanUI()};d.appendChild(im);d.appendChild(x);th.appendChild(d)});pn.appendChild(th)}
