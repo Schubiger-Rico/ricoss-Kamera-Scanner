@@ -570,8 +570,15 @@ function renderActions(){
   document.querySelectorAll('[data-row]').forEach(r=>{r.hidden=![...r.querySelectorAll('button')].some(b=>!b.hidden)});
 }
 async function pickAlbum(){
-  const v=await pickWheel('Album',[...ALBUMS.map(a=>[a,a+(ALBDEST[a]?'  ☁':'')]),['__new','＋ Neues Album …'],['__dest','⚙ Speicherort von «'+album+'»']],album);if(v===null)return;
-  if(v==='__dest'){await albDestMenu(album);return}
+  const wheel=pickWheel('Album',[...ALBUMS.map(a=>[a,a+(ALBDEST[a]?'  ☁':'')]),['__new','＋ Neues Album …']],album);
+  // Speicherort als eigener Knopf unter Abbrechen/Fertig, gilt für das Album in der Mitte des Rads
+  const box=$('shBox'),scr=box.querySelector('.scr'),dest=document.createElement('button');
+  dest.className='big';dest.id='shDest';dest.style.cssText='display:block;width:100%;margin-top:10px';
+  const mid=()=>ALBUMS[Math.round(scr.scrollTop/44)];
+  const label=()=>{const a=mid();dest.hidden=!a;if(a)dest.textContent='⚙ Speicherort von «'+a+'»'};
+  scr.addEventListener('scroll',label);label();box.appendChild(dest);
+  dest.onclick=()=>{const a=mid();if(!a)return;$('shNo').click();album=a;sv('fc-album',a);updateDock();drawGallery();albDestMenu(a)};
+  const v=await wheel;if(v===null)return;
   if(v==='__new'){const n=(await askText('Name des neuen Albums'))?.replace(/[\\/:*?"<>|_]/g,' ').trim();if(!n)return;if(!ALBUMS.includes(n)){ALBUMS.push(n);sv('fc-albums',JSON.stringify(ALBUMS))}album=n}else album=v;
   sv('fc-album',album);updateDock();drawGallery();
 }
