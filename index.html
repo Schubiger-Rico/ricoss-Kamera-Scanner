@@ -29,7 +29,7 @@ button.pri{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight
 </head>
 <body>
 <style>
-header{padding:14px 14px 4px}
+header{padding:calc(env(safe-area-inset-top) + 14px) 14px 4px}
 h1{font-size:20px;margin:0 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .chips button{white-space:nowrap}
@@ -50,7 +50,7 @@ h1{font-size:20px;margin:0 0 10px}
   <div class="chips" id="albums"></div>
 </header>
 <div class="actions" id="newAlb" hidden style="padding:0 14px 8px"><input id="newAlbIn" maxlength="24" placeholder="Name des neuen Albums" aria-label="Neues Album" style="flex:1;font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px"><button id="newAlbOk">Hinzufügen</button></div>
-<div class="tiles"><button class="tile" id="tFoto"><b>Foto</b></button><button class="tile" id="tScan"><b>Scanner</b></button></div>
+<div class="tiles"><button class="tile" id="tShow"><b>Fotos anschauen</b></button><button class="tile" id="tFoto"><b>Foto</b></button><button class="tile" id="tScan"><b>Scanner</b></button></div>
 <button id="btnSet" hidden style="margin:10px 0 0;padding:10px 16px">Einstellungen (Album, Info an …)</button>
 <div class="actions" data-row>
   <button class="big pri" id="btnShoot">Foto aufnehmen</button>
@@ -106,9 +106,9 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 .wh canvas{display:block;width:40px;height:200px;touch-action:none;filter:drop-shadow(0 4px 10px #0008)}
 #albums,#newAlb{display:none!important}
 #eFmt{display:none}
-.tiles{display:flex;gap:10px;padding:4px 14px 10px}
+.tiles{display:flex;flex-direction:column;gap:10px;padding:4px 14px 10px}
 .row2{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px}.row2 button{padding:7px 14px;font-size:14px}button.danger{color:#fff!important;background:#d0302f!important;border-color:#d0302f!important}.cell.sel img,.cell.sel video{outline:3px solid var(--ac);outline-offset:-3px;opacity:.75}.chk{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#000a;color:#04210a;font-weight:800;text-align:center;line-height:20px;font-size:15px}.cell.sel .chk{background:var(--ac);border-color:var(--ac)}.cell{position:relative}.delx{position:absolute;top:6px;right:6px;padding:2px 9px!important;min-width:30px;border-radius:999px!important;background:#000a!important;color:#fff;border:1px solid #fff4!important;font-size:14px;line-height:22px}.delx.arm{background:#d0302f!important;border-color:#d0302f!important;font-weight:700}
-.tile{flex:1;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
+.tile{width:100%;height:104px;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
 .tile b{display:block;font-size:18px}.tile small{color:var(--mut)}
 .tile{border:1.5px solid #74e84888!important;color:var(--ac);background:#74e84812!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#04210a;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#04210a}
 #scanner{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:12}
@@ -135,7 +135,7 @@ a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;borde
 #sheet.show{display:flex}
 #scanner.typing .stage,#scanner.typing #scGo,#scanner.typing #scSt,#scanner.typing #scDd{display:none}
 html{-webkit-text-size-adjust:100%;touch-action:manipulation}button,input,label{touch-action:manipulation}
-.tile.on{border:4px solid #ff3b42!important;box-shadow:0 0 0 2px #ff3b4255}
+#btnShoot{border:4px solid #ff3b42!important;box-shadow:0 0 0 2px #ff3b4255}
 #sheet.top{align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 24px)}#sheet.top .sh{border-radius:18px;margin:0 12px;width:calc(100% - 24px)}
 .sh{width:100%;background:#17171a;border-radius:22px 22px 0 0;padding:14px 16px calc(18px + env(safe-area-inset-bottom))}
 .sh h3{margin:0 0 4px;text-align:center;font-size:13px;color:var(--mut);font-weight:500}
@@ -584,6 +584,8 @@ async function pickAlbum(){
 }
 async function pickType(){const v=await pickWheel('Typ',TYPES,type);if(v){type=v;sv('fc-type',v);updateDock();renderActions()}}
 $('btnSet').onclick=()=>{started=true;updateDock();renderActions();$('btnSet').hidden=true};
+// Fotos-App auf dem iPhone öffnen; anderswo zu den Bildern in der App scrollen
+$('tShow').onclick=()=>{if(/iPhone|iPad|iPod/.test(navigator.userAgent))location.href='photos-redirect://';else window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})};
 $('tFoto').onclick=()=>{started=true;type='photo';sv('fc-type',type);updateDock();renderActions()};
 $('tScan').onclick=()=>{started=true;type='scan';sv('fc-type',type);updateDock();renderActions();camShoot(false)};
 async function pickMode(){const v=await pickWheel('Modus',MODES,mode);if(v){mode=v;sv('fc-mode',v);updateDock();if($('editor').classList.contains('show'))applyMode()}}
@@ -1049,6 +1051,7 @@ if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAu
 /* ---------- Erklaerungen: Knopf 2 Sekunden halten ---------- */
 {const st=document.createElement('style');st.textContent='button,.tile,.dk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#helpBox{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;padding:22px}#helpBox.show{display:flex}#helpBox .card{background:var(--panel);border:2px solid var(--ac);border-radius:20px;padding:22px;max-width:460px;width:100%}#helpBox h3{margin:0 0 12px;font-size:26px;color:var(--ac)}#helpBox p{margin:0 0 20px;font-size:20px;line-height:1.45;color:var(--tx)}#helpBox button{width:100%;padding:16px;font-size:20px;font-weight:700;border-radius:14px;background:var(--ac);color:#04210f;border:0}';document.head.appendChild(st)}
 const HELP_ID={
+ tShow:['Fotos anschauen','Öffnet die Fotos-App auf dem iPhone. Bilder, die nur in der App gespeichert sind, siehst du weiter unten.'],
  tFoto:['Foto','Hier machst du Fotos und Videos. Sie werden im gewählten Album gespeichert.'],
  tScan:['Scanner','Fotografiert ein Blatt, schneidet es zu und macht ein PDF. Datum und Betrag kommen in den Dateinamen.'],
  btnShoot:['Foto aufnehmen','Nimmt ein neues Foto auf.'],
