@@ -902,14 +902,14 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
   const ov=el('canvas','position:absolute;pointer-events:none;object-fit:contain;z-index:1');ov.id='xOv';
   const line=el('div','position:absolute;left:20%;right:20%;top:50%;height:3px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000;z-index:1;display:none;pointer-events:none');line.id='xLine';
   const open=el('button','flex:1 1 0;min-width:0;margin:0 10px;padding:16px 6px;font-size:18px;font-weight:700;line-height:1.15;border-radius:14px;background:#000;color:#fff;border:2px solid var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis');open.id='xOpen';open.type='button';
-  const sheet=el('div','position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;z-index:6;background:#121214;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);display:none');sheet.id='xSheet';
+  const sheet=el('div','position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - env(safe-area-inset-top) - 8px);overflow:auto;z-index:6;background:#121214;border-radius:22px 22px 0 0;padding:6px 16px 0;display:none');sheet.id='xSheet';
   d.append(ov,line,sheet);
   const done=d.querySelector('#pcDone'),flip=d.querySelector('#pcFlip'),sh=d.querySelector('#pcShut'),bar=done.parentNode;
   done.style.minWidth=flip.style.minWidth='100px';bar.style.flexWrap='wrap';bar.insertBefore(open,flip);
   // Ausloeser: das ganze Bild. Den runden Knopf gibt es nur bei «Verfolgung», weil Antippen dort das Objekt waehlt.
   const shRow=el('div','flex:0 0 100%;justify-content:center;margin-bottom:14px');shRow.append(sh);bar.prepend(shRow);
   const hint=el('div','position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:17px;font-weight:700;color:#fff;text-shadow:0 0 8px #000,0 0 4px #000;z-index:2;pointer-events:none');hint.id='xHint';d.append(hint);
-  const opts=[...top.children];top.style.display='none';
+  const opts=[...top.children];opts.forEach(b=>{b.style.padding='9px 4px';b.style.fontSize='16px'});top.style.display='none';
   const show=()=>{const busy=sh.textContent==='Stopp';shRow.style.display=O.track?'flex':'none';
     hint.textContent=busy?'Antippen = Stopp':O.track?'':'Bild antippen = Foto';
     cnt.style.bottom='calc(env(safe-area-inset-bottom) + '+(O.track?210:115)+'px)'};
@@ -918,9 +918,9 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
   const css=el('style','',' #pcam #iosTrack{display:none!important}');d.append(css);
   const NAMES={normal:'Normal',multi:'Mehrfachbelichtung',long:'Langzeit',lapse:'Zeitraffer'};
   const label=()=>{const tm=+ls('fc-ptimer','0'),sr=+ls('fc-pser','1');const h=[tm&&'Timer '+tm+' s',sr>1&&'Serie '+sr,O.track&&'Verfolgung',O.lvl&&'Waage',O.zeb&&'Zebra',O.peak&&'Peaking'].filter(Boolean);open.textContent='✦ Extras'+(mode!=='normal'?' · '+NAMES[mode]:'')+(h.length?' · '+h.join(', '):'')};
-  const btn=(txt,active,fn,sub)=>{const b=el('button','flex:1;min-width:0;padding:14px 8px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.25;border:2px solid '+(active?'var(--ac)':'#3a3a42')+';background:'+(active?'var(--ac)':'#1c1c20')+';color:'+(active?'#04210f':'#fff'));b.type='button';b.textContent=txt;if(sub){const s=el('div','font-size:12px;font-weight:500;opacity:.8;margin-top:3px',sub);b.appendChild(s)}b.onclick=fn;return b};
-  const head=t=>sheet.appendChild(el('div','font-size:13px;letter-spacing:.08em;color:#8e8e98;margin:12px 0 8px',t));
-  const row=(...b)=>{const r=el('div','display:flex;gap:8px;margin-bottom:8px');r.append(...b);sheet.appendChild(r)};
+  const btn=(txt,active,fn,sub)=>{const b=el('button','flex:1;min-width:0;padding:10px 8px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.25;border:2px solid '+(active?'var(--ac)':'#3a3a42')+';background:'+(active?'var(--ac)':'#1c1c20')+';color:'+(active?'#04210f':'#fff'));b.type='button';b.textContent=txt;if(sub){const s=el('div','font-size:12px;font-weight:500;opacity:.8;margin-top:3px',sub);b.appendChild(s)}b.onclick=fn;return b};
+  const head=t=>sheet.appendChild(el('div','font-size:13px;letter-spacing:.08em;color:#8e8e98;margin:10px 0 6px',t));
+  const row=(...b)=>{const r=el('div','display:flex;gap:8px;margin-bottom:8px');r.append(...b);sheet.appendChild(r);return r};
   function build(){
     sheet.innerHTML='';
     head('TIMER UND SERIE');row(...opts);
@@ -938,7 +938,8 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
     if(mode==='lapse'){head('EIN BILD ALLE');set('fc-xlap',[1,2,5,10],lapS,' s',x=>lapS=x);sheet.appendChild(el('div','font-size:13px;color:#8e8e98','Antippen startet, nochmals antippen macht das Video. App offen lassen.'))}
     const nat=document.getElementById('iosTrack');
     if(nat){head('SCHARF VERFOLGEN');row(btn('◎ Scharf verfolgen',false,()=>nat.click(),'Schärfe folgt dem Objekt'))}
-    row(btn('Fertig',false,()=>{sheet.style.display='none';label()}));
+    const foot=row(btn('Fertig',true,()=>{sheet.style.display='none';label()}));
+    foot.style.cssText+=';position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);background:#121214';
   }
   open.onclick=()=>{build();sheet.style.display='block'};
   // Verfolgung: sucht den angetippten Ausschnitt im nächsten Bild in der Nähe wieder (zeigt nur an, stellt nicht scharf)
