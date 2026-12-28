@@ -893,6 +893,107 @@ function drawOverlay(){
 })();
 
 /* eigene Kamera, ohne Fotos-App */
+/* ---------- Kamera-Extras: Hilfen im Bild und besondere Aufnahmearten ---------- */
+function camExtras(d,v,top,keep,wait,isCancel,cnt){
+  const on=(k,def)=>ls(k,def)==='1';
+  const O={lvl:on('fc-xlvl','0'),zeb:on('fc-xzeb','0'),peak:on('fc-xpeak','0'),track:on('fc-xtrack','0')};
+  let mode='normal',multiN=+ls('fc-xmulti','2')||2,longS=+ls('fc-xlong','4')||4,trail=ls('fc-xtrail','0')==='1',lapS=+ls('fc-xlap','2')||2,parts=[],raf=0,dead=false;
+  const el=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!==undefined)e.textContent=txt;return e};
+  const ov=el('canvas','position:absolute;pointer-events:none;object-fit:contain;z-index:1');ov.id='xOv';
+  const line=el('div','position:absolute;left:20%;right:20%;top:50%;height:3px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000;z-index:1;display:none;pointer-events:none');line.id='xLine';
+  const open=el('button','position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 92px);z-index:2;padding:10px 18px;font-size:16px;font-weight:700;border-radius:99px;background:#000b;color:#fff;border:2px solid var(--ac);white-space:nowrap');open.id='xOpen';open.type='button';
+  const sheet=el('div','position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;z-index:6;background:#121214;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);display:none');sheet.id='xSheet';
+  d.append(ov,line,open,sheet);
+  const NAMES={normal:'Normal',multi:'Mehrfachbelichtung',long:'Langzeit',lapse:'Zeitraffer'};
+  const label=()=>{const h=[O.track&&'Verfolgung',O.lvl&&'Waage',O.zeb&&'Zebra',O.peak&&'Peaking'].filter(Boolean);open.textContent='✦ Extras'+(mode!=='normal'?' · '+NAMES[mode]:'')+(h.length?' · '+h.join(', '):'')};
+  const btn=(txt,active,fn,sub)=>{const b=el('button','flex:1;min-width:0;padding:14px 8px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.25;border:2px solid '+(active?'var(--ac)':'#3a3a42')+';background:'+(active?'var(--ac)':'#1c1c20')+';color:'+(active?'#04210f':'#fff'));b.type='button';b.textContent=txt;if(sub){const s=el('div','font-size:12px;font-weight:500;opacity:.8;margin-top:3px',sub);b.appendChild(s)}b.onclick=fn;return b};
+  const head=t=>sheet.appendChild(el('div','font-size:13px;letter-spacing:.08em;color:#8e8e98;margin:12px 0 8px',t));
+  const row=(...b)=>{const r=el('div','display:flex;gap:8px;margin-bottom:8px');r.append(...b);sheet.appendChild(r)};
+  function build(){
+    sheet.innerHTML='';
+    head('HILFEN IM BILD (nicht im Foto)');
+    const t=(k,n,sub)=>btn(n,O[k],async()=>{O[k]=!O[k];sv('fc-x'+k,O[k]?'1':'0');if(k==='lvl'&&O.lvl)await motion();if(k==='track'){T=null;if(O.track)cnt.textContent='Objekt im Bild antippen';else cnt.textContent=''}build();label()},sub);
+    row(t('track','Verfolgung','Objekt antippen'),t('lvl','Wasserwaage','gerade halten'));
+    row(t('zeb','Zebra','zu helle Stellen'),t('peak','Peaking','scharfe Kanten'));
+    head('AUFNAHMEART');
+    const m=(k,sub)=>btn(NAMES[k],mode===k,()=>{mode=k;parts=[];build();label()},sub);
+    row(m('normal','ein Foto'),m('multi','übereinander'));
+    row(m('long','Wasser, Licht'),m('lapse','Video'));
+    const set=(k,vals,cur,unit,fn)=>row(...vals.map(x=>btn(x+unit,x===cur,()=>{fn(x);sv(k,String(x));parts=[];build()})));
+    if(mode==='multi'){head('ANZAHL AUFNAHMEN');set('fc-xmulti',[2,3],multiN,' Fotos',x=>multiN=x)}
+    if(mode==='long'){head('DAUER (iPhone ruhig halten)');set('fc-xlong',[2,4,8],longS,' s',x=>longS=x);row(btn('Weich',!trail,()=>{trail=false;sv('fc-xtrail','0');build()},'fliessendes Wasser'),btn('Lichtspuren',trail,()=>{trail=true;sv('fc-xtrail','1');build()},'Lichter bei Nacht'))}
+    if(mode==='lapse'){head('EIN BILD ALLE');set('fc-xlap',[1,2,5,10],lapS,' s',x=>lapS=x);sheet.appendChild(el('div','font-size:13px;color:#8e8e98','Auslöser startet, «Stopp» macht das Video. App offen lassen.'))}
+    row(btn('Fertig',false,()=>sheet.style.display='none'));
+  }
+  open.onclick=()=>{build();sheet.style.display='block'};
+  // Verfolgung: sucht den angetippten Ausschnitt im nächsten Bild in der Nähe wieder (zeigt nur an, stellt nicht scharf)
+  let T=null;const TW=240,R=16,S=20,tc=document.createElement('canvas'),tx=tc.getContext('2d',{willReadFrequently:true});
+  const gray=()=>{const H=Math.round(TW*v.videoHeight/v.videoWidth);tc.width=TW;tc.height=H;tx.drawImage(v,0,0,TW,H);const p=tx.getImageData(0,0,TW,H).data,g=new Float32Array(TW*H);for(let i=0;i<g.length;i++)g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];return{g,H}};
+  const patch=(g,x,y)=>{const q=new Float32Array(R*R);let m=0;for(let j=0;j<R;j++)for(let i=0;i<R;i++){const val=g[(y-R+j*2)*TW+x-R+i*2];q[j*R+i]=val;m+=val}m/=R*R;for(let i=0;i<q.length;i++)q[i]-=m;return q};
+  const inside=(x,y,H)=>[Math.min(TW-R-1,Math.max(R,x)),Math.min(H-R-1,Math.max(R,y))];
+  function pick(e){if(!O.track||!v.videoWidth)return;const r=v.getBoundingClientRect(),k=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),
+      fx=(e.clientX-r.left-(r.width-v.videoWidth*k)/2)/(v.videoWidth*k),fy=(e.clientY-r.top-(r.height-v.videoHeight*k)/2)/(v.videoHeight*k);
+    if(fx<0||fx>1||fy<0||fy>1)return;const{g,H}=gray(),[x,y]=inside(Math.round(fx*TW),Math.round(fy*H),H);T={x,y,tpl:patch(g,x,y),miss:0};cnt.textContent='Verfolge Objekt'}
+  v.addEventListener('click',pick);
+  function follow(){const{g,H}=gray();let best=1e9,bx=T.x,by=T.y;const reach=T.miss?S*2:S;
+    for(let dy=-reach;dy<=reach;dy+=2)for(let dx=-reach;dx<=reach;dx+=2){const x=T.x+dx,y=T.y+dy;if(x<R||y<R||x>=TW-R||y>=H-R)continue;
+      const q=patch(g,x,y);let e=0;for(let i=0;i<q.length;i++)e+=Math.abs(q[i]-T.tpl[i]);e/=q.length;if(e<best){best=e;bx=x;by=y}}
+    if(best<22){T.x=bx;T.y=by;T.miss=0;const q=patch(g,bx,by);for(let i=0;i<q.length;i++)T.tpl[i]=T.tpl[i]*.9+q[i]*.1}else T.miss++;
+    return{H,ok:!T.miss}}
+  // Wasserwaage
+  const onMotion=e=>{const g=e.accelerationIncludingGravity;if(!O.lvl||!g||g.x==null||Math.hypot(g.x,g.y)<4){line.style.display='none';return}
+    let a=Math.atan2(g.x,g.y)*180/Math.PI;a=((a%90)+135)%90-45;const ok=Math.abs(a)<1;
+    line.style.display='block';line.style.transform='rotate('+a.toFixed(1)+'deg)';line.style.background=ok?'#74e848':'#fff'};
+  async function motion(){try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')toast('Bewegungssensor nicht erlaubt')}catch(e){}}
+  addEventListener('devicemotion',onMotion);
+  if(O.lvl)motion();
+  // Zebra und Peaking auf einer verkleinerten Kopie des Kamerabilds
+  const small=document.createElement('canvas'),sx=small.getContext('2d',{willReadFrequently:true});let last=0,phase=0;
+  function loop(ts){if(dead)return;raf=requestAnimationFrame(loop);if(ts-last<100)return;last=ts;
+    ov.style.left=v.offsetLeft+'px';ov.style.top=v.offsetTop+'px';ov.style.width=v.offsetWidth+'px';ov.style.height=v.offsetHeight+'px';
+    const ghost=mode==='multi'&&parts.length;
+    const trk=O.track&&T;
+    if(!v.videoWidth||(!O.zeb&&!O.peak&&!ghost&&!trk)){ov.width=ov.width;return}
+    const W=480,H=Math.round(W*v.videoHeight/v.videoWidth);ov.width=W;small.width=W;ov.height=small.height=H;
+    const ox=ov.getContext('2d');
+    if(O.zeb||O.peak){sx.drawImage(v,0,0,W,H);const p=sx.getImageData(0,0,W,H).data,out=ox.createImageData(W,H),o=out.data,L=new Float32Array(W*H);phase=(phase+2)%12;
+      for(let i=0;i<W*H;i++)L[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];
+      for(let y=0;y<H-1;y++)for(let x=0;x<W-1;x++){const i=y*W+x,j=i*4;
+        if(O.zeb&&L[i]>244&&(x+y+phase)%12<6){o[j]=o[j+1]=o[j+2]=0;o[j+3]=210}
+        else if(O.peak&&Math.abs(L[i]-L[i+1])+Math.abs(L[i]-L[i+W])>40){o[j]=255;o[j+1]=40;o[j+2]=60;o[j+3]=255}}
+      ox.putImageData(out,0,0)}
+    if(ghost){ox.globalCompositeOperation='destination-over';ox.globalAlpha=.4;ox.drawImage(parts[parts.length-1],0,0,W,H);ox.globalAlpha=1;ox.globalCompositeOperation='source-over'}
+    if(O.track&&T){const{ok}=follow(),k=W/TW,h=R*k*1.5;ox.lineWidth=4;ox.strokeStyle=ok?'#ffd60a':'#ff3b42';ox.strokeRect(T.x*k-h,T.y*k-h,h*2,h*2);if(T.miss>25){T=null;cnt.textContent='Objekt verloren, neu antippen'}}
+  }
+  raf=requestAnimationFrame(loop);
+  const grab=max=>{const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);return c};
+  const jpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+  // Mittelwert (oder hellster Wert) vieler Bilder, ohne Rundungsverluste
+  function stack(lighten){let c,sum,n=0;return{add(f){if(!c){c=document.createElement('canvas');c.width=f.width;c.height=f.height;sum=new Uint32Array(f.width*f.height*4)}
+        const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(f,0,0,c.width,c.height);const p=x.getImageData(0,0,c.width,c.height).data;n++;
+        for(let i=0;i<p.length;i++)sum[i]=lighten?Math.max(sum[i],p[i]):sum[i]+p[i]},
+      result(){const x=c.getContext('2d'),out=x.createImageData(c.width,c.height);for(let i=0;i<out.data.length;i++)out.data[i]=(i&3)===3?255:lighten?sum[i]:Math.round(sum[i]/n);x.putImageData(out,0,0);return c}}}
+  async function shootMulti(){parts.push(grab(2560));if(parts.length<multiN){cnt.textContent='Aufnahme '+parts.length+' von '+multiN+': nächstes Motiv wählen';return}
+    const s=stack(false);parts.forEach(f=>s.add(f));parts=[];if(await keep(await jpg(s.result()),'photo'))cnt.textContent='Mehrfachbelichtung gespeichert'}
+  async function shootLong(){const s=stack(trail),end=Date.now()+longS*1000;let n=0;
+    while(Date.now()<end&&!isCancel()&&!dead){s.add(grab(1920));n++;cnt.textContent='Belichtet … '+Math.ceil(Math.max(0,end-Date.now())/1000)+' s';await wait(100)}
+    if(n&&await keep(await jpg(s.result()),'photo'))cnt.textContent='Langzeitaufnahme gespeichert'}
+  async function shootLapse(){const frames=[];let lock=null;try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+    while(!isCancel()&&!dead&&frames.length<300){frames.push(await jpg(grab(1280)));cnt.textContent='Zeitraffer: '+frames.length+' Bilder';for(let t=0;t<lapS*10&&!isCancel();t++)await wait(100)}
+    try{lock&&lock.release()}catch(e){}
+    if(frames.length<2){toast('Zu wenige Bilder für ein Video');return}
+    cnt.textContent='Video wird erstellt …';
+    try{const first=await loadImg(frames[0]),c=document.createElement('canvas');c.width=first.naturalWidth;c.height=first.naturalHeight;const x=c.getContext('2d');x.drawImage(first,0,0);
+      const type=['video/mp4','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),rec=new MediaRecorder(c.captureStream(25),{mimeType:type,videoBitsPerSecond:8e6}),chunks=[];
+      rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);const ende=new Promise(r=>rec.onstop=r);rec.start();
+      for(const f of frames){const i=await loadImg(f);x.drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);await wait(40)}
+      await wait(120);rec.stop();await ende;
+      if(await keep(new Blob(chunks,{type}),'video'))cnt.textContent='Zeitraffer-Video gespeichert'
+    }catch(e){toast('Video konnte nicht erstellt werden')}}
+  label();
+  return{mode:()=>mode,shoot:()=>mode==='multi'?shootMulti():mode==='long'?shootLong():shootLapse(),
+    stop(){dead=true;v.removeEventListener('click',pick);cancelAnimationFrame(raf);removeEventListener('devicemotion',onMotion)}};
+}
 /* ---------- Foto-Kamera: Timer, Serie, ohne Rueckfragen ---------- */
 async function photoCam(){
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('inShoot').click();return}
@@ -917,7 +1018,8 @@ async function photoCam(){
   const fp=mk('pcFlip',async()=>{if(busy)return;face=face==='user'?'environment':'user';sv('fc-pface',face);await start()});fp.textContent='Wechseln';fp.style.cssText+=';flex:none;min-width:110px;padding:16px 10px';
   const cnt=document.createElement('div');cnt.style.cssText='position:absolute;left:0;right:0;bottom:130px;text-align:center;font-size:22px;font-weight:800;color:#fff;text-shadow:0 0 8px #000;z-index:2';
   bar.append(done,sh,fp);d.append(v,top,cd,fl,cnt,bar);document.body.append(d);lab();
-  function stop(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()}
+  let X=null;X=camExtras(d,v,top,(b,k)=>keep(b,k),ms=>new Promise(r=>setTimeout(r,ms)),()=>cancel,cnt);
+  function stop(){if(X)X.stop();try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}d.remove()}
   async function start(){try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}
     try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:3840},height:{ideal:2160}}})}
     catch(e){alert('Kamera nicht erlaubt oder nicht verfügbar:\n'+(e&&e.message||e));stop();return}
@@ -926,16 +1028,18 @@ async function photoCam(){
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   async function snap(){if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
     fl.style.opacity=.85;setTimeout(()=>fl.style.opacity=0,120);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
-    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!b)return false;
-    const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:b,date:t,kind:'photo',tag:face==='user'?'Selfie':'',motiv:'',pdf:null,name:await nextName(album,t)};
-    await dbPut(o);saved++;autoUp(o);motivOf(b,'photo').then(m=>{o.motiv=m;dbPut(o)}).catch(()=>{});return true}
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return keep(b,'photo')}
+  async function keep(b,kind){if(!b)return false;
+    const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:b,date:t,kind,tag:face==='user'?'Selfie':'',motiv:'',pdf:null,name:await nextName(album,t)};
+    await dbPut(o);saved++;autoUp(o);motivOf(b,kind).then(m=>{o.motiv=m;dbPut(o)}).catch(()=>{});return true}
   sh.onclick=async()=>{
     if(busy){cancel=true;return}
     busy=true;cancel=false;sh.textContent='Stopp';
     try{
       for(let s=tm;s>0&&!cancel;s--){cd.style.display='flex';cd.textContent=s;await wait(1000)}cd.style.display='none';
-      for(let i=0;i<sr&&!cancel;i++){cnt.textContent=sr>1?'Foto '+(i+1)+' von '+sr:'';const ok=await snap();if(!ok){toast('Kamera startet noch');break}cnt.textContent='Gespeichert: '+saved;if(i<sr-1)await wait(iv*1000)}
-    }finally{busy=false;cancel=false;cd.style.display='none';sh.textContent='';cnt.textContent=saved?'Gespeichert: '+saved+' (Album «'+album+'»)':''}};
+      if(X.mode()!=='normal'){if(!v.videoWidth)toast('Kamera startet noch');else if(!cancel||X.mode()==='lapse')await X.shoot()}
+      else for(let i=0;i<sr&&!cancel;i++){cnt.textContent=sr>1?'Foto '+(i+1)+' von '+sr:'';const ok=await snap();if(!ok){toast('Kamera startet noch');break}cnt.textContent='Gespeichert: '+saved;if(i<sr-1)await wait(iv*1000)}
+    }finally{busy=false;cancel=false;cd.style.display='none';sh.textContent='';if(X.mode()==='normal')cnt.textContent=saved?'Gespeichert: '+saved+' (Album «'+album+'»)':'';else if(!d.isConnected)drawGallery()}};
   await start();
 }
 async function camShoot(add){
