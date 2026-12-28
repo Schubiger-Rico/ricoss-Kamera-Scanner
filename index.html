@@ -901,18 +901,31 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
   const el=(t,css,txt)=>{const e=document.createElement(t);if(css)e.style.cssText=css;if(txt!==undefined)e.textContent=txt;return e};
   const ov=el('canvas','position:absolute;pointer-events:none;object-fit:contain;z-index:1');ov.id='xOv';
   const line=el('div','position:absolute;left:20%;right:20%;top:50%;height:3px;border-radius:2px;background:#fff;box-shadow:0 0 4px #000;z-index:1;display:none;pointer-events:none');line.id='xLine';
-  const open=el('button','position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 92px);z-index:2;padding:10px 18px;font-size:16px;font-weight:700;border-radius:99px;background:#000b;color:#fff;border:2px solid var(--ac);white-space:nowrap');open.id='xOpen';open.type='button';
+  const open=el('button','flex:1 1 0;min-width:0;margin:0 10px;padding:16px 6px;font-size:18px;font-weight:700;line-height:1.15;border-radius:14px;background:#000;color:#fff;border:2px solid var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis');open.id='xOpen';open.type='button';
   const sheet=el('div','position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow:auto;z-index:6;background:#121214;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);display:none');sheet.id='xSheet';
-  d.append(ov,line,open,sheet);
+  d.append(ov,line,sheet);
+  const done=d.querySelector('#pcDone'),flip=d.querySelector('#pcFlip'),sh=d.querySelector('#pcShut'),bar=done.parentNode;
+  done.style.minWidth=flip.style.minWidth='100px';bar.style.flexWrap='wrap';bar.insertBefore(open,flip);
+  // Ausloeser: das ganze Bild. Den runden Knopf gibt es nur bei «Verfolgung», weil Antippen dort das Objekt waehlt.
+  const shRow=el('div','flex:0 0 100%;justify-content:center;margin-bottom:14px');shRow.append(sh);bar.prepend(shRow);
+  const hint=el('div','position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:17px;font-weight:700;color:#fff;text-shadow:0 0 8px #000,0 0 4px #000;z-index:2;pointer-events:none');hint.id='xHint';d.append(hint);
+  const opts=[...top.children];top.style.display='none';
+  const show=()=>{const busy=sh.textContent==='Stopp';shRow.style.display=O.track?'flex':'none';
+    hint.textContent=busy?'Antippen = Stopp':O.track?'':'Bild antippen = Foto';
+    cnt.style.bottom='calc(env(safe-area-inset-bottom) + '+(O.track?210:115)+'px)'};
+  const watch=new MutationObserver(show);watch.observe(sh,{childList:true,characterData:true,subtree:true});
+  v.addEventListener('click',()=>{if(!O.track&&sheet.style.display==='none')sh.click()});
+  const css=el('style','',' #pcam #iosTrack{display:none!important}');d.append(css);
   const NAMES={normal:'Normal',multi:'Mehrfachbelichtung',long:'Langzeit',lapse:'Zeitraffer'};
-  const label=()=>{const h=[O.track&&'Verfolgung',O.lvl&&'Waage',O.zeb&&'Zebra',O.peak&&'Peaking'].filter(Boolean);open.textContent='✦ Extras'+(mode!=='normal'?' · '+NAMES[mode]:'')+(h.length?' · '+h.join(', '):'')};
+  const label=()=>{const tm=+ls('fc-ptimer','0'),sr=+ls('fc-pser','1');const h=[tm&&'Timer '+tm+' s',sr>1&&'Serie '+sr,O.track&&'Verfolgung',O.lvl&&'Waage',O.zeb&&'Zebra',O.peak&&'Peaking'].filter(Boolean);open.textContent='✦ Extras'+(mode!=='normal'?' · '+NAMES[mode]:'')+(h.length?' · '+h.join(', '):'')};
   const btn=(txt,active,fn,sub)=>{const b=el('button','flex:1;min-width:0;padding:14px 8px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.25;border:2px solid '+(active?'var(--ac)':'#3a3a42')+';background:'+(active?'var(--ac)':'#1c1c20')+';color:'+(active?'#04210f':'#fff'));b.type='button';b.textContent=txt;if(sub){const s=el('div','font-size:12px;font-weight:500;opacity:.8;margin-top:3px',sub);b.appendChild(s)}b.onclick=fn;return b};
   const head=t=>sheet.appendChild(el('div','font-size:13px;letter-spacing:.08em;color:#8e8e98;margin:12px 0 8px',t));
   const row=(...b)=>{const r=el('div','display:flex;gap:8px;margin-bottom:8px');r.append(...b);sheet.appendChild(r)};
   function build(){
     sheet.innerHTML='';
+    head('TIMER UND SERIE');row(...opts);
     head('HILFEN IM BILD (nicht im Foto)');
-    const t=(k,n,sub)=>btn(n,O[k],async()=>{O[k]=!O[k];sv('fc-x'+k,O[k]?'1':'0');if(k==='lvl'&&O.lvl)await motion();if(k==='track'){T=null;if(O.track)cnt.textContent='Objekt im Bild antippen';else cnt.textContent=''}build();label()},sub);
+    const t=(k,n,sub)=>btn(n,O[k],async()=>{O[k]=!O[k];sv('fc-x'+k,O[k]?'1':'0');if(k==='lvl'&&O.lvl)await motion();if(k==='track'){T=null;if(O.track)cnt.textContent='Objekt im Bild antippen';else cnt.textContent=''}build();label();show()},sub);
     row(t('track','Verfolgung','Objekt antippen'),t('lvl','Wasserwaage','gerade halten'));
     row(t('zeb','Zebra','zu helle Stellen'),t('peak','Peaking','scharfe Kanten'));
     head('AUFNAHMEART');
@@ -922,8 +935,10 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
     const set=(k,vals,cur,unit,fn)=>row(...vals.map(x=>btn(x+unit,x===cur,()=>{fn(x);sv(k,String(x));parts=[];build()})));
     if(mode==='multi'){head('ANZAHL AUFNAHMEN');set('fc-xmulti',[2,3],multiN,' Fotos',x=>multiN=x)}
     if(mode==='long'){head('DAUER (iPhone ruhig halten)');set('fc-xlong',[2,4,8],longS,' s',x=>longS=x);row(btn('Weich',!trail,()=>{trail=false;sv('fc-xtrail','0');build()},'fliessendes Wasser'),btn('Lichtspuren',trail,()=>{trail=true;sv('fc-xtrail','1');build()},'Lichter bei Nacht'))}
-    if(mode==='lapse'){head('EIN BILD ALLE');set('fc-xlap',[1,2,5,10],lapS,' s',x=>lapS=x);sheet.appendChild(el('div','font-size:13px;color:#8e8e98','Auslöser startet, «Stopp» macht das Video. App offen lassen.'))}
-    row(btn('Fertig',false,()=>sheet.style.display='none'));
+    if(mode==='lapse'){head('EIN BILD ALLE');set('fc-xlap',[1,2,5,10],lapS,' s',x=>lapS=x);sheet.appendChild(el('div','font-size:13px;color:#8e8e98','Antippen startet, nochmals antippen macht das Video. App offen lassen.'))}
+    const nat=document.getElementById('iosTrack');
+    if(nat){head('SCHARF VERFOLGEN');row(btn('◎ Scharf verfolgen',false,()=>nat.click(),'Schärfe folgt dem Objekt'))}
+    row(btn('Fertig',false,()=>{sheet.style.display='none';label()}));
   }
   open.onclick=()=>{build();sheet.style.display='block'};
   // Verfolgung: sucht den angetippten Ausschnitt im nächsten Bild in der Nähe wieder (zeigt nur an, stellt nicht scharf)
@@ -990,9 +1005,9 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
       await wait(120);rec.stop();await ende;
       if(await keep(new Blob(chunks,{type}),'video'))cnt.textContent='Zeitraffer-Video gespeichert'
     }catch(e){toast('Video konnte nicht erstellt werden')}}
-  label();
+  label();show();
   return{mode:()=>mode,shoot:()=>mode==='multi'?shootMulti():mode==='long'?shootLong():shootLapse(),
-    stop(){dead=true;v.removeEventListener('click',pick);cancelAnimationFrame(raf);removeEventListener('devicemotion',onMotion)}};
+    stop(){dead=true;watch.disconnect();v.removeEventListener('click',pick);cancelAnimationFrame(raf);removeEventListener('devicemotion',onMotion)}};
 }
 /* ---------- Foto-Kamera: Timer, Serie, ohne Rueckfragen ---------- */
 async function photoCam(){
