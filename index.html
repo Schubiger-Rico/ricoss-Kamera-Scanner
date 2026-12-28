@@ -1205,7 +1205,7 @@ if(window.__pcNew)setTimeout(async()=>{toast('pCloud verbunden');if(!(await pcAu
 {const st=document.createElement('style');st.textContent='button,.tile,.dk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}#helpBox{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;padding:22px}#helpBox.show{display:flex}#helpBox .card{background:var(--panel);border:2px solid var(--ac);border-radius:20px;padding:22px;max-width:460px;width:100%}#helpBox h3{margin:0 0 12px;font-size:26px;color:var(--ac)}#helpBox p{white-space:pre-line;max-height:62vh;overflow:auto;margin:0 0 20px;font-size:20px;line-height:1.45;color:var(--tx)}#helpBox button{width:100%;padding:16px;font-size:20px;font-weight:700;border-radius:14px;background:var(--ac);color:#04210f;border:0}';document.head.appendChild(st)}
 const HELP_ID={
  tShow:['Fotos anschauen','Öffnet die Fotos-App auf dem iPhone. Bilder, die nur in der App gespeichert sind, siehst du weiter unten.'],
- tFoto:['Foto','Hier machst du Fotos und Videos. Sie werden im gewählten Album gespeichert.'],
+ tFoto:['Foto','Drehrad: Du kannst diese drei Knöpfe auch drehen. Was in der Mitte steht, ist gewählt. Hier machst du Fotos und Videos. Sie werden im gewählten Album gespeichert.'],
  tScan:['Scanner','Fotografiert ein Blatt, schneidet es zu und macht ein PDF. Datum und Betrag kommen in den Dateinamen.'],
  btnShoot:['Foto aufnehmen','Nimmt ein neues Foto auf.'],
  btnPick:['Aus Fotos wählen','Wählt mehrere Bilder oder Videos aus deiner Fotos-App aus.'],
@@ -1309,5 +1309,21 @@ button.danger{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 0 #6e1514,0 8
 /* Platz, damit die Kante nicht abgeschnitten wird */
 .chips,.filters{padding-bottom:10px}
 </style>
+<style id="rad">
+.tiles{height:316px;box-sizing:border-box;overflow-y:auto;scroll-snap-type:y mandatory;padding:110px 14px;gap:10px;perspective:700px;scrollbar-width:none;overscroll-behavior:contain;position:relative}
+.tiles::-webkit-scrollbar{display:none}
+.tiles .tile{flex:none;height:96px;scroll-snap-align:center;transition:box-shadow .07s}
+</style>
+<script>
+/* Drehrad: Fotos anschauen / Foto / Scanner. Drehen waehlt Foto oder Scanner, Antippen wie bisher. */
+{const rad=document.querySelector('.tiles'),els=[$('tShow'),$('tFoto'),$('tScan')],STEP=106;let t=0;
+ const paint=()=>els.forEach((e,i)=>{const d=Math.max(-2,Math.min(2,i-rad.scrollTop/STEP));e.style.transform='rotateX('+(-d*26)+'deg) scale('+(1-Math.abs(d)*.06)+')';e.style.opacity=1-Math.abs(d)*.2});
+ const turn=(i,smooth)=>rad.scrollTo({top:i*STEP,behavior:smooth?'smooth':'auto'});
+ const settle=()=>{const i=Math.round(rad.scrollTop/STEP),want=i===1?'photo':i===2?'scan':null;
+   if(want&&type!==want){started=true;type=want;sv('fc-type',type);updateDock();renderActions()}};
+ rad.addEventListener('scroll',()=>{paint();clearTimeout(t);t=setTimeout(settle,180)},{passive:true});
+ els.forEach((e,i)=>{if(i)e.addEventListener('click',()=>turn(i,true))});
+ turn(1,false);requestAnimationFrame(()=>{turn(1,false);paint()});}
+</script>
 </body>
 </html>
