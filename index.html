@@ -7,14 +7,14 @@
 <link rel="icon" href="icon-192.png">
 <meta name="claude:search" content="Kostenloser Foto-Editor und Foto-Ablage für das Handy. Man nimmt ein Foto mit der Kamera auf oder wählt eines aus, bearbeitet Belichtung, Kontrast, Farben, Zuschnitt und Filter und legt es in Alben wie Privat, Geschäft, Judo und Burger ab. Dunkles Design mit Histogramm und Raster, ähnlich einer Kamera-App wie ProCamera.">
 <style>
-:root{--bg:#0b0b0c;--panel:#1a1a1c;--line:#2c2c30;--tx:#f2f2f3;--mut:#8d8d95;--ac:#74e848}
+:root{--bg:#0b0b0c;--panel:#1a1a1c;--line:#2c2c30;--tx:#f2f2f3;--mut:#8d8d95;--ac:#7ab567}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 -apple-system,system-ui,sans-serif;min-height:100vh}
-button{font:inherit;color:var(--ac);background:#74e84812;border:1px solid #74e84888;border-radius:10px;padding:10px 14px;cursor:pointer}
+button{font:inherit;color:var(--ac);background:#7ab56712;border:1px solid #7ab56788;border-radius:10px;padding:10px 14px;cursor:pointer}
 button.on{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight:600}
 button.big{padding:16px;font-size:16px;flex:1}
-#scanner button.on{background:#74e84812;color:var(--ac);border:2px solid var(--ac);font-weight:700}
+#scanner button.on{background:#7ab56712;color:var(--ac);border:2px solid var(--ac);font-weight:700}
 button.pri{background:var(--ac);color:#04210a;border-color:var(--ac);font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -110,7 +110,7 @@ section.preset{display:flex;align-items:center;justify-content:space-between;gap
 .row2{display:flex;flex-wrap:wrap;gap:8px;padding:6px 14px}.row2 button{padding:7px 14px;font-size:14px}button.danger{color:#fff!important;background:#d0302f!important;border-color:#d0302f!important}.cell.sel img,.cell.sel video{outline:3px solid var(--ac);outline-offset:-3px;opacity:.75}.chk{position:absolute;top:6px;left:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#000a;color:#04210a;font-weight:800;text-align:center;line-height:20px;font-size:15px}.cell.sel .chk{background:var(--ac);border-color:var(--ac)}.cell{position:relative}.delx{position:absolute;top:6px;right:6px;padding:2px 9px!important;min-width:30px;border-radius:999px!important;background:#000a!important;color:#fff;border:1px solid #fff4!important;font-size:14px;line-height:22px}.delx.arm{background:#d0302f!important;border-color:#d0302f!important;font-weight:700}
 .tile{width:100%;height:104px;display:flex;align-items:center;justify-content:center;padding:10px;border-radius:10px;text-align:center;background:var(--panel);border:1px solid var(--line)}
 .tile b{display:block;font-size:18px}.tile small{color:var(--mut)}
-.tile{border:1.5px solid #74e84888!important;color:var(--ac);background:#74e84812!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#04210a;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#04210a}
+.tile{border:1.5px solid #7ab56788!important;color:var(--ac);background:#7ab56712!important}.tile b{color:var(--ac)}.tile.on{background:var(--ac);color:#04210a;border-color:var(--ac)}.tile.on{background:var(--ac)!important}.tile.on b{color:#04210a}
 #scanner{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:12}
 #scanner.show{display:flex}
 #scOv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -128,8 +128,8 @@ a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;borde
 .grid{padding-bottom:150px!important}
 #dock{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:24px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b0b0c 55%);z-index:5;pointer-events:none}
 .dk{pointer-events:auto;background:rgba(30,30,34,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:6px 12px;min-width:96px;text-align:left}
-.dk{border:1px solid #74e84888!important;background:rgba(20,32,18,.85)!important}.dk b{color:var(--ac)}
-.dk small{display:block;color:#74e848aa;font-size:9px;letter-spacing:.08em}
+.dk{border:1px solid #7ab56788!important;background:rgba(20,32,18,.85)!important}.dk b{color:var(--ac)}
+.dk small{display:block;color:#7ab567aa;font-size:9px;letter-spacing:.08em}
 .dk b{font-size:14px;font-weight:600}
 #sheet{position:fixed;inset:0;z-index:40;background:#000a;display:none;align-items:flex-end}
 #sheet.show{display:flex}
@@ -157,7 +157,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><div style="padding:10px 14px 0"><button class="big pri" id="vAuto" style="display:block;width:100%">✨ Automatisch verbessern</button></div><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v23 · Timer und Serie</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v23 · Timer und Serie</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -185,7 +185,7 @@ if(!ALBUMS.includes(album))album=ALBUMS[0];
 const defaults=()=>({ev:0,iso:2,tm:-7,dof:0,contrast:0,sat:0,warm:0,vig:0,quarter:0,angle:0,aspect:'orig',filter:'none',grid:true,hist:true});
 let st=defaults(),img=null,tab='Licht',curId=null,curTag='',curMotiv='',filt='Alle';
 let preset={ev:0,contrast:0,sat:0,iso:2,tm:-7,dof:0};try{Object.assign(preset,JSON.parse(localStorage.getItem('fc-preset')||'{}'))}catch(e){}
-const ACC=(()=>{try{return getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#74e848'}catch(e){return '#74e848'}})();
+const ACC=(()=>{try{return getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#7ab567'}catch(e){return '#7ab567'}})();
 const ls=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 try{const q0=new URLSearchParams(location.search),pl=(q0.get('pl')||'').replace(/[^A-Za-z0-9]/g,'');if(pl){sv('fc-pclink',pl);sv('fc-pcfname',(q0.get('n')||'Verein').slice(0,40));sv('fc-scandest','pcloud')}}catch(e){}
 try{const h=location.hash;if(h.indexOf('access_token=')>=0){const q=new URLSearchParams(h.slice(1));if(q.get('access_token')){sv('fc-pctok',q.get('access_token'));sv('fc-pchost',/^e?api\.pcloud\.com$/.test(q.get('hostname')||'')?q.get('hostname'):(q.get('locationid')==='2'?'eapi.pcloud.com':'api.pcloud.com'));window.__pcNew=true}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
@@ -474,7 +474,7 @@ function drawWheel(c,n){
   x.fillStyle=g;x.fillRect(0,0,W,H);
   x.restore();
   x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1;x.beginPath();x.roundRect(.5,.5,W-1,H-1,16);x.stroke();
-  x.shadowColor='#74e848';x.shadowBlur=8;x.strokeStyle='#74e848';x.lineWidth=2.5;x.lineCap='round';
+  x.shadowColor='#7ab567';x.shadowBlur=8;x.strokeStyle='#7ab567';x.lineWidth=2.5;x.lineCap='round';
   x.beginPath();x.moveTo(5,cy);x.lineTo(W-5,cy);x.stroke();x.shadowBlur=0;
 }
 let refreshWheels=()=>{},refreshHome=()=>{};
@@ -887,7 +887,7 @@ async function scanLoad(f){
 function drawOverlay(){
   const o=$('scOv');if(sc.step!=='crop'){o.innerHTML='';return}
   o.setAttribute('viewBox','0 0 '+sc.cw+' '+sc.ch);o.setAttribute('preserveAspectRatio','none');{const cb=$('scCv').getBoundingClientRect(),wb=$('scWrap').getBoundingClientRect();o.style.inset='auto';o.style.left=(cb.left-wb.left)+'px';o.style.top=(cb.top-wb.top)+'px';o.style.width=cb.width+'px';o.style.height=cb.height+'px'}const q=sc.quad,r=sc.cw*.035;
-  o.innerHTML='<polygon points="'+q.map(p=>p.x+','+p.y).join(' ')+'" fill="rgba(116,232,72,.18)" stroke="#74e848" stroke-width="'+sc.cw*.004+'"/>'+q.map((p,i)=>'<circle data-i="'+i+'" cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="#74e848" fill-opacity=".85" stroke="#000" stroke-width="2"/>').join('');
+  o.innerHTML='<polygon points="'+q.map(p=>p.x+','+p.y).join(' ')+'" fill="rgba(116,232,72,.18)" stroke="#7ab567" stroke-width="'+sc.cw*.004+'"/>'+q.map((p,i)=>'<circle data-i="'+i+'" cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="#7ab567" fill-opacity=".85" stroke="#000" stroke-width="2"/>').join('');
 }
 (()=>{let di=-1;const o=$('scOv');
   const pt=e=>{const b=o.getBoundingClientRect();return{x:Math.min(sc.cw,Math.max(0,(e.clientX-b.left)/b.width*sc.cw)),y:Math.min(sc.ch,Math.max(0,(e.clientY-b.top)/b.height*sc.ch))}};
@@ -963,7 +963,7 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
   // Wasserwaage
   const onMotion=e=>{const g=e.accelerationIncludingGravity;if(!O.lvl||!g||g.x==null||Math.hypot(g.x,g.y)<4){line.style.display='none';return}
     let a=Math.atan2(g.x,g.y)*180/Math.PI;a=((a%90)+135)%90-45;const ok=Math.abs(a)<1;
-    line.style.display='block';line.style.transform='rotate('+a.toFixed(1)+'deg)';line.style.background=ok?'#74e848':'#fff'};
+    line.style.display='block';line.style.transform='rotate('+a.toFixed(1)+'deg)';line.style.background=ok?'#7ab567':'#fff'};
   async function motion(){try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')toast('Bewegungssensor nicht erlaubt')}catch(e){}}
   addEventListener('devicemotion',onMotion);
   if(O.lvl)motion();
@@ -1305,18 +1305,21 @@ button.danger{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 0 #6e1514,0 8
 #btnShoot{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 2px #ff3b4255,0 6px 0 #8f1c22,0 10px 14px rgba(0,0,0,.55)!important}
 #btnShoot:active{box-shadow:inset 0 2px 6px rgba(0,0,0,.55),0 1px 0 #8f1c22!important}
 #pcShut{background-image:radial-gradient(circle at 35% 28%,rgba(255,255,255,.75),rgba(255,255,255,0) 45%,rgba(0,0,0,.35))!important}
-.tile.on,button.on{background-image:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 48%,rgba(0,0,0,.08) 52%,rgba(0,0,0,.26))!important}
+.tile.on,button.on{background-image:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.04) 48%,rgba(0,0,0,.08) 52%,rgba(0,0,0,.26))!important}
 /* Platz, damit die Kante nicht abgeschnitten wird */
 .chips,.filters{padding-bottom:10px}
 /* Auswahlfelder im gleichen 3D-Look */
-select{-webkit-appearance:none;appearance:none;color:var(--ac);border:1px solid #74e84888!important;padding-right:34px!important;
+select{-webkit-appearance:none;appearance:none;color:var(--ac);border:1px solid #7ab56788!important;padding-right:34px!important;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18'%3E%3Cpath d='M2 7l4-4 4 4M2 11l4 4 4-4' fill='none' stroke='%2374e848' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center,linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 48%,rgba(0,0,0,.10) 52%,rgba(0,0,0,.28)),#10180e!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.35),0 5px 0 #1f4a17,0 8px 12px rgba(0,0,0,.55)}
 select:active{transform:translateY(4px);box-shadow:0 1px 0 #1f4a17}
 /* Eingabefelder: vertieft, passend zu den 3D-Knoepfen */
 input:not([type=range]):not([type=file]):not([type=checkbox]):not([type=radio]),textarea{
-  border:1px solid #74e84888!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.18)}
+  border:1px solid #7ab56788!important;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.18)}
 input[type=range]{accent-color:var(--ac);filter:drop-shadow(0 3px 3px rgba(0,0,0,.6))}
+/* Auswahlfeld im Drehrad: gruen und plastisch */
+.drum .sel{background:linear-gradient(180deg,rgba(122,181,103,.42),rgba(122,181,103,.22) 50%,rgba(122,181,103,.14))!important;
+  border:1.5px solid #7ab567!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 0 rgba(47,82,38,.9),0 7px 10px rgba(0,0,0,.45)}
 </style>
 <style id="rad">
 .tiles{height:316px;box-sizing:border-box;overflow-y:auto;scroll-snap-type:y mandatory;padding:110px 14px;gap:10px;perspective:700px;scrollbar-width:none;overscroll-behavior:contain;position:relative}
