@@ -1,6 +1,6 @@
 {
  "name": "RiCam",
- "short_name": "Kamera",
+ "short_name": "RiCam",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
