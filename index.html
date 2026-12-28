@@ -926,13 +926,18 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
   const btn=(txt,active,fn,sub)=>{const b=el('button','flex:1;min-width:0;padding:10px 8px;border-radius:14px;font-size:16px;font-weight:700;line-height:1.25;border:2px solid '+(active?'var(--ac)':'#3a3a42')+';background:'+(active?'var(--ac)':'#1c1c20')+';color:'+(active?'#04210f':'#fff'));b.type='button';b.textContent=txt;if(sub){const s=el('div','font-size:12px;font-weight:500;opacity:.8;margin-top:3px',sub);b.appendChild(s)}b.onclick=fn;return b};
   const head=t=>sheet.appendChild(el('div','font-size:13px;letter-spacing:.08em;color:#8e8e98;margin:10px 0 6px',t));
   const row=(...b)=>{const r=el('div','display:flex;gap:8px;margin-bottom:8px');r.append(...b);sheet.appendChild(r);return r};
+  function simple(){mode='normal';parts=[];O.zeb=O.peak=false;sv('fc-xzeb','0');sv('fc-xpeak','0')}
+  if(ls('fc-level','amateur')!=='profi')simple();
   function build(){
     sheet.innerHTML='';
+    const pr=ls('fc-level','amateur')==='profi';
+    const lv=(k,n,sub)=>btn(n,(k==='profi')===pr,()=>{sv('fc-level',k);if(k==='amateur')simple();build();label();show()},sub);
+    head('ANSICHT');row(lv('amateur','Amateur','nur das Wichtigste'),lv('profi','Profi','alle Funktionen'));
     head('TIMER UND SERIE');row(...opts);
     head('HILFEN IM BILD (nicht im Foto)');
     const t=(k,n,sub)=>btn(n,O[k],async()=>{O[k]=!O[k];sv('fc-x'+k,O[k]?'1':'0');if(k==='lvl'&&O.lvl)await motion();if(k==='track'){T=null;if(O.track)cnt.textContent='Objekt im Bild antippen';else cnt.textContent=''}build();label();show()},sub);
     row(t('lvl','Wasserwaage','gerade halten'));
-    row(t('zeb','Zebra','zu helle Stellen'),t('peak','Peaking','scharfe Kanten'));
+    if(pr){row(t('zeb','Zebra','zu helle Stellen'),t('peak','Peaking','scharfe Kanten'));
     head('AUFNAHMEART');
     const m=(k,sub)=>btn(NAMES[k],mode===k,()=>{mode=k;parts=[];build();label()},sub);
     row(m('normal','ein Foto'),m('multi','übereinander'));
@@ -941,7 +946,8 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
     if(mode==='multi'){head('ANZAHL AUFNAHMEN');set('fc-xmulti',[2,3],multiN,' Fotos',x=>multiN=x)}
     if(mode==='long'){head('DAUER (iPhone ruhig halten)');set('fc-xlong',[2,4,8],longS,' s',x=>longS=x);row(btn('Weich',!trail,()=>{trail=false;sv('fc-xtrail','0');build()},'fliessendes Wasser'),btn('Lichtspuren',trail,()=>{trail=true;sv('fc-xtrail','1');build()},'Lichter bei Nacht'))}
     if(mode==='lapse'){head('EIN BILD ALLE');set('fc-xlap',[1,2,5,10],lapS,' s',x=>lapS=x);sheet.appendChild(el('div','font-size:13px;color:#8e8e98','Antippen startet, nochmals antippen macht das Video. App offen lassen.'))}
-    const nat=document.getElementById('iosTrack'),pro=document.getElementById('iosPro');
+    }
+    const nat=document.getElementById('iosTrack'),pro=pr&&document.getElementById('iosPro');
     if(nat||pro){head('IPHONE-KAMERA');row(...[pro&&btn('★ Profi-Kamera',false,()=>pro.click(),'Panorama, Regler, RAW'),nat&&btn('◎ Scharf verfolgen',false,()=>nat.click(),'Schärfe folgt')].filter(Boolean))}
     const foot=row(btn('Fertig',true,()=>{sheet.style.display='none';label()}));
     foot.style.cssText+=';position:sticky;bottom:0;margin:0 -16px;padding:8px 16px calc(env(safe-area-inset-bottom) + 10px);background:#121214';
@@ -1266,7 +1272,7 @@ const HELP_TXT=[
  [/^Ja, WhatsApp/,'WhatsApp','Öffnet WhatsApp mit einer fertigen Nachricht an deinen Kontakt.'],
  [/^OK$/,'OK','Bestätigt deine Eingabe und geht zum nächsten Feld.']
 ];
-const HELP_X={'★ Profi-Kamera':'Die iPhone-Kamera mit Objektiven, Gitter, Histogramm, Reglern von Hand, RAW, Belichtungs- und Fokusreihe und Panorama.','Verfolgung':'Du tippst ein Objekt an und ein Rahmen folgt ihm. Die Schärfe bleibt dabei automatisch. Soll sie folgen, nimm «Scharf verfolgen».','Wasserwaage':'Künstlicher Horizont: eine Linie in der Bildmitte. Sie wird grün, wenn das iPhone gerade ist.','Zebra':'Streifen zeigen Stellen, die zu hell werden. Sie kommen nicht aufs Foto.','Peaking':'Rote Kanten zeigen, was scharf ist. Sie kommen nicht aufs Foto.','Normal':'Ein Foto pro Auslösen.','Mehrfachbelichtung':'2 oder 3 Aufnahmen werden übereinandergelegt.','Langzeit':'Belichtet 2, 4 oder 8 Sekunden. iPhone ruhig halten. Gut für Wasser und Lichter.','Zeitraffer':'Macht in Abständen Bilder und daraus ein kurzes Video.','Weich':'Langzeit für fliessendes Wasser: alles wird sanft.','Lichtspuren':'Langzeit bei Nacht: helle Lichter ziehen Spuren.','◎ Scharf verfolgen':'Du tippst ein Objekt an. Rahmen und Schärfe folgen ihm.','Fertig':'Schliesst das Menü. Deine Einstellungen bleiben.'};
+const HELP_X={'Amateur':'Zeigt nur das Wichtigste: Timer, Serie, Wasserwaage und Scharf verfolgen.','Profi':'Zeigt alle Funktionen: zusätzlich Zebra, Peaking, Aufnahmearten und die Profi-Kamera.','★ Profi-Kamera':'Die iPhone-Kamera mit Objektiven, Gitter, Histogramm, Reglern von Hand, RAW, Belichtungs- und Fokusreihe und Panorama.','Verfolgung':'Du tippst ein Objekt an und ein Rahmen folgt ihm. Die Schärfe bleibt dabei automatisch. Soll sie folgen, nimm «Scharf verfolgen».','Wasserwaage':'Künstlicher Horizont: eine Linie in der Bildmitte. Sie wird grün, wenn das iPhone gerade ist.','Zebra':'Streifen zeigen Stellen, die zu hell werden. Sie kommen nicht aufs Foto.','Peaking':'Rote Kanten zeigen, was scharf ist. Sie kommen nicht aufs Foto.','Normal':'Ein Foto pro Auslösen.','Mehrfachbelichtung':'2 oder 3 Aufnahmen werden übereinandergelegt.','Langzeit':'Belichtet 2, 4 oder 8 Sekunden. iPhone ruhig halten. Gut für Wasser und Lichter.','Zeitraffer':'Macht in Abständen Bilder und daraus ein kurzes Video.','Weich':'Langzeit für fliessendes Wasser: alles wird sanft.','Lichtspuren':'Langzeit bei Nacht: helle Lichter ziehen Spuren.','◎ Scharf verfolgen':'Du tippst ein Objekt an. Rahmen und Schärfe folgen ihm.','Fertig':'Schliesst das Menü. Deine Einstellungen bleiben.'};
 function helpFor(el){if(el.closest('#xSheet')&&!el.id){const n=(el.firstChild&&el.firstChild.textContent||'').trim();if(HELP_X[n])return[n,HELP_X[n]];if(/ Fotos$/.test(n))return[n,'So viele Aufnahmen werden übereinandergelegt.'];if(/ s$/.test(n))return[n,'Legt die Dauer beziehungsweise den Abstand in Sekunden fest.']}
   if(el.id&&HELP_ID[el.id])return HELP_ID[el.id];
   if(el.classList.contains('delx'))return['Löschen','Löscht dieses Bild. Zweimal tippen nötig.'];
