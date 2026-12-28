@@ -157,7 +157,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><div style="padding:10px 14px 0"><button class="big pri" id="vAuto" style="display:block;width:100%">✨ Automatisch verbessern</button></div><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v23 · Timer und Serie</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#74e84899;z-index:5;pointer-events:none" id="verLbl">v23 · Timer und Serie</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -1325,5 +1325,9 @@ button.danger{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 5px 0 #6e1514,0 8
  els.forEach((e,i)=>{if(i)e.addEventListener('click',()=>turn(i,true))});
  turn(1,false);requestAnimationFrame(()=>{turn(1,false);paint()});}
 </script>
+<style id="oben">/* Leisten unter Uhr und Akku */
+#viewer .bar,#editor .bar,#scanner .bar{padding-top:calc(env(safe-area-inset-top) + 8px)}
+#viewer,#editor,#scanner{padding-bottom:env(safe-area-inset-bottom)}
+</style>
 </body>
 </html>
