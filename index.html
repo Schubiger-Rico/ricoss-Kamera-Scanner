@@ -1053,7 +1053,7 @@ async function photoCam(){
   const lab=()=>{bT.innerHTML='Timer<br>'+(tm?tm+' s':'Aus');bS.innerHTML='Serie<br>'+(sr===1?'Einzeln':sr+' Fotos');bI.innerHTML='Abstand<br>'+iv+' s';bI.style.opacity=sr===1?.4:1};
   top.append(bT,bS,bI);
   const cd=document.createElement('div');cd.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:#fff;text-shadow:0 0 30px #000;z-index:3;pointer-events:none';
-  const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .25s';
+  const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4';
   const bar=document.createElement('div');bar.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:16px 18px calc(env(safe-area-inset-bottom) + 22px);background:#000';
   const done=mk('pcDone',()=>{cancel=true;stop();drawGallery()});done.textContent='Fertig';done.style.cssText+=';flex:none;min-width:110px;padding:16px 10px;border-color:#fff';
   const sh=document.createElement('button');sh.id='pcShut';sh.type='button';sh.setAttribute('aria-label','Foto aufnehmen');sh.style.cssText='width:84px;height:84px;border-radius:50%!important;background:var(--ac)!important;border:5px solid #fff!important;padding:0;color:#04210f;font-size:15px;font-weight:800';
@@ -1069,7 +1069,7 @@ async function photoCam(){
     try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}}
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   async function snap(){if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-    fl.style.opacity=.85;setTimeout(()=>fl.style.opacity=0,120);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+    fl.style.transition='none';fl.style.opacity=1;setTimeout(()=>{fl.style.transition='opacity .2s';fl.style.opacity=0},180);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return keep(b,'photo')}
   async function keep(b,kind){if(!b)return false;
     const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:b,date:t,kind,tag:face==='user'?'Selfie':'',motiv:'',pdf:null,name:await nextName(album,t)};
