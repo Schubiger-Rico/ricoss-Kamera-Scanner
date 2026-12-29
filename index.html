@@ -1072,7 +1072,7 @@ async function photoCam(){
   v.addEventListener('resize',upright);v.addEventListener('loadedmetadata',upright);addEventListener('resize',upright);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   async function snap(){upright();if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;drawV(c.getContext('2d'),v,c.width,c.height);
-    fl.style.transition='none';fl.style.opacity=1;setTimeout(()=>{fl.style.transition='opacity .2s';fl.style.opacity=0},180);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+    fl.style.transition='none';fl.style.opacity=1;setTimeout(()=>{fl.style.transition='opacity .2s';fl.style.opacity=0},400);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return keep(b,'photo')}
   async function keep(b,kind){if(!b)return false;
     const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:b,date:t,kind,tag:face==='user'?'Selfie':'',motiv:'',pdf:null,name:await nextName(album,t)};
@@ -1089,7 +1089,7 @@ async function photoCam(){
 }
 // Verschluss vortäuschen: kurz schwarz
 function drawV(x,v,w,h){if(v.dataset.flip){x.save();x.translate(w,h);x.rotate(Math.PI);x.drawImage(v,0,0,w,h);x.restore()}else x.drawImage(v,0,0,w,h)}
-function blink(on){const k=document.createElement('div');k.style.cssText='position:fixed;inset:0;background:#000;z-index:500;pointer-events:none';on.append(k);setTimeout(()=>{k.style.transition='opacity .18s';k.style.opacity=0},150);setTimeout(()=>k.remove(),380)}
+function blink(on){const k=document.createElement('div');k.style.cssText='position:fixed;inset:0;background:#000;z-index:500;pointer-events:none';on.append(k);setTimeout(()=>{k.style.transition='opacity .18s';k.style.opacity=0},400);setTimeout(()=>k.remove(),620)}
 async function camShoot(add){
   const fallback=()=>$(add?'inScanAdd':'inShoot').click();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallback();return}
