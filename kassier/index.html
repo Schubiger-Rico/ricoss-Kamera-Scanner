@@ -53,7 +53,10 @@ input,select{background:#1a1a1f!important;color:var(--tx)!important;border:1px s
 </head>
 <body>
 <style>
-header{padding:14px 14px 4px}
+header{padding:calc(env(safe-area-inset-top) + 14px) 14px 4px}
+/* Streifen hinter Uhr/Statusleiste, damit beim Scrollen nichts durchscheint */
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:6;pointer-events:none}
+#editor,#viewer,#scanner{padding-top:env(safe-area-inset-top)}
 h1{font-size:20px;margin:0 0 10px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
 .chips button{white-space:nowrap}
@@ -178,7 +181,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:4px;font-size:10px;color:#8e8e98;z-index:5;pointer-events:none" id="verLbl">Kassier v47</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#8e8e98;z-index:5;pointer-events:none" id="verLbl">Kassier v48</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
