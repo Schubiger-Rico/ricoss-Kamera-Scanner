@@ -1,11 +1,11 @@
 {
- "name": "Kassier Scanner",
- "short_name": "Kassier",
+ "name": "Rechnung",
+ "short_name": "Rechnung",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#0e0e11",
- "theme_color": "#0e0e11",
+ "background_color": "#171715",
+ "theme_color": "#171715",
  "icons": [
   {
    "src": "icon-192.png",
