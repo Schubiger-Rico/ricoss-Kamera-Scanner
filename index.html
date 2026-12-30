@@ -1004,11 +1004,11 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
         if(O.zeb&&L[i]>244&&(x+y+phase)%12<6){o[j]=o[j+1]=o[j+2]=0;o[j+3]=210}
         else if(O.peak&&Math.abs(L[i]-L[i+1])+Math.abs(L[i]-L[i+W])>40){o[j]=255;o[j+1]=40;o[j+2]=60;o[j+3]=255}}
       ox.putImageData(out,0,0)}
-    if(ghost){ox.globalCompositeOperation='destination-over';ox.globalAlpha=.4;ox.drawImage(parts[parts.length-1],0,0,W,H);ox.globalAlpha=1;ox.globalCompositeOperation='source-over'}
+    if(ghost){ox.globalCompositeOperation='destination-over';ox.globalAlpha=.4;const gp=parts[parts.length-1];ox.drawImage(drehe(gp,-(+gp.dataset.q||0)),0,0,W,H);ox.globalAlpha=1;ox.globalCompositeOperation='source-over'}
     if(O.track&&T){const{ok}=follow(),k=W/TW,h=R*k*1.5;ox.lineWidth=4;ox.strokeStyle=ok?'#ffd60a':'#ff3b42';ox.strokeRect(T.x*k-h,T.y*k-h,h*2,h*2);if(T.miss>25){T=null;cnt.textContent='Objekt verloren, neu antippen'}}
   }
   raf=requestAnimationFrame(loop);
-  const grab=max=>{const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;drawV(c.getContext('2d',{willReadFrequently:true}),v,c.width,c.height);return c};
+  const grab=max=>{const k=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k/2)*2;c.height=Math.round(v.videoHeight*k/2)*2;c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);const t=v.srcObject&&v.srcObject.getVideoTracks()[0];return drehe(c,viertel(!!t&&t.getSettings().facingMode==='user'))};
   const jpg=c=>new Promise(r=>c.toBlob(r,'image/jpeg',.92));
   // Mittelwert (oder hellster Wert) vieler Bilder, ohne Rundungsverluste
   function stack(lighten){let c,sum,n=0;return{add(f){if(!c){c=document.createElement('canvas');c.width=f.width;c.height=f.height;sum=new Uint32Array(f.width*f.height*4)}
@@ -1038,6 +1038,7 @@ function camExtras(d,v,top,keep,wait,isCancel,cnt){
 }
 /* ---------- Foto-Kamera: Timer, Serie, ohne Rueckfragen ---------- */
 async function photoCam(){
+  lageStart();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){$('inShoot').click();return}
   let face=ls('fc-pface','environment'),stream=null,busy=false,cancel=false,saved=0;
   const TM=[0,3,5,10],SR=[1,3,5,10,20],IV=[1,2,3,5];
@@ -1067,18 +1068,10 @@ async function photoCam(){
     catch(e){alert('Kamera nicht erlaubt oder nicht verfügbar:\n'+(e&&e.message||e));stop();return}
     v.srcObject=stream;try{await v.play()}catch(e){}
     try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}}
-  // Selfie quer: in der hochkant gesperrten App kommt das Frontbild kopfüber an
-  // Knopf «Drehen»: von Hand um 180° drehen, falls die Automatik nicht greift
-  let turn=false;const rb=document.createElement('button');rb.id='pcTurn';rb.type='button';rb.textContent='↻ Drehen';rb.style.cssText='position:absolute;right:10px;bottom:170px;z-index:3;padding:14px 18px;font-size:18px;font-weight:700;border-radius:14px;background:#000a;color:#fff;border:2px solid var(--ac);display:none';rb.onclick=()=>{turn=!turn;upright()};d.append(rb);
-  const upright=()=>{rb.style.display=face==='user'?'block':'none';const auto=/iPhone/.test(navigator.userAgent)&&v.videoWidth>v.videoHeight&&innerHeight>innerWidth,f=face==='user'&&auto!==turn;v.dataset.flip=f?'1':'';v.style.transform=f?'rotate(180deg)':'';const o=d.querySelector('#xOv');if(o)o.style.transform=v.style.transform};
-  v.addEventListener('resize',upright);v.addEventListener('loadedmetadata',upright);addEventListener('resize',upright);
-  // vorübergehende Messzeile, um die Selfie-Automatik einzustellen
-  const mz=document.createElement('div');mz.id='pcInfo';mz.style.cssText='position:absolute;left:10px;bottom:170px;z-index:3;font:13px ui-monospace,monospace;color:#fff;background:#000a;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';d.append(mz);
-  const mt=setInterval(()=>{if(!d.isConnected){clearInterval(mt);return}upright();mz.style.display=face==='user'?'block':'none';mz.textContent='Bild '+v.videoWidth+'×'+v.videoHeight+'\nFenster '+innerWidth+'×'+innerHeight+'\nLage '+(window.orientation??'-')+' / '+((screen.orientation&&screen.orientation.type)||'-')+'\nGedreht '+(v.dataset.flip?'ja':'nein')},500);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  async function snap(){upright();if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;drawV(c.getContext('2d'),v,c.width,c.height);
+  async function snap(){if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
     fl.style.transition='none';fl.style.opacity=1;setTimeout(()=>{fl.style.transition='opacity .2s';fl.style.opacity=0},400);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
-    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));return keep(b,'photo')}
+    const b=await new Promise(r=>drehe(c,viertel(face==='user')).toBlob(r,'image/jpeg',.92));return keep(b,'photo')}
   async function keep(b,kind){if(!b)return false;
     const t=Date.now();const o={id:t+'-'+Math.random().toString(36).slice(2,6),album,blob:b,date:t,kind,tag:face==='user'?'Selfie':'',motiv:'',pdf:null,name:await nextName(album,t)};
     await dbPut(o);saved++;autoUp(o);motivOf(b,kind).then(m=>{o.motiv=m;dbPut(o)}).catch(()=>{});return true}
@@ -1093,7 +1086,14 @@ async function photoCam(){
   await start();
 }
 // Verschluss vortäuschen: kurz schwarz
-function drawV(x,v,w,h){if(v.dataset.flip){x.save();x.translate(w,h);x.rotate(Math.PI);x.drawImage(v,0,0,w,h);x.restore()}else x.drawImage(v,0,0,w,h)}
+// Quer gehalten: die App bleibt hochkant, darum das Foto nach dem Lagesensor drehen
+let lageX=0,lageY=0,lageAn=false;
+function onLage(e){const g=e.accelerationIncludingGravity;if(g&&g.x!=null){lageX=g.x;lageY=g.y}}
+function lageStart(){if(lageAn||!window.DeviceMotionEvent)return;const an=()=>{lageAn=true;addEventListener('devicemotion',onLage)};
+  if(DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().then(r=>{if(r==='granted'&&!lageAn)an()}).catch(()=>{});else an()}
+// Vierteldrehungen im Uhrzeigersinn; iOS meldet die Richtung der Schwerkraft
+function viertel(front){if(Math.abs(lageX)<6||Math.abs(lageX)<=Math.abs(lageY))return 0;return (lageX<0)===front?1:-1}
+function drehe(c,q){if(!q)return c;const o=document.createElement('canvas');o.width=c.height;o.height=c.width;const x=o.getContext('2d',{willReadFrequently:true});x.translate(o.width/2,o.height/2);x.rotate(q*Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);o.dataset.q=q;return o}
 function blink(on){const k=document.createElement('div');k.style.cssText='position:fixed;inset:0;background:#000;z-index:500;pointer-events:none';on.append(k);setTimeout(()=>{k.style.transition='opacity .18s';k.style.opacity=0},400);setTimeout(()=>k.remove(),620)}
 async function camShoot(add){
   const fallback=()=>$(add?'inScanAdd':'inShoot').click();
