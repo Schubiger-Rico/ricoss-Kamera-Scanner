@@ -1068,8 +1068,13 @@ async function photoCam(){
     v.srcObject=stream;try{await v.play()}catch(e){}
     try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}}
   // Selfie quer: in der hochkant gesperrten App kommt das Frontbild kopfüber an
-  const upright=()=>{const f=face==='user'&&/iPhone/.test(navigator.userAgent)&&v.videoWidth>v.videoHeight&&innerHeight>innerWidth;v.dataset.flip=f?'1':'';v.style.transform=f?'rotate(180deg)':'';const o=d.querySelector('#xOv');if(o)o.style.transform=v.style.transform};
+  // Knopf «Drehen»: von Hand um 180° drehen, falls die Automatik nicht greift
+  let turn=false;const rb=document.createElement('button');rb.id='pcTurn';rb.type='button';rb.textContent='↻ Drehen';rb.style.cssText='position:absolute;right:10px;bottom:170px;z-index:3;padding:14px 18px;font-size:18px;font-weight:700;border-radius:14px;background:#000a;color:#fff;border:2px solid var(--ac);display:none';rb.onclick=()=>{turn=!turn;upright()};d.append(rb);
+  const upright=()=>{rb.style.display=face==='user'?'block':'none';const auto=/iPhone/.test(navigator.userAgent)&&v.videoWidth>v.videoHeight&&innerHeight>innerWidth,f=face==='user'&&auto!==turn;v.dataset.flip=f?'1':'';v.style.transform=f?'rotate(180deg)':'';const o=d.querySelector('#xOv');if(o)o.style.transform=v.style.transform};
   v.addEventListener('resize',upright);v.addEventListener('loadedmetadata',upright);addEventListener('resize',upright);
+  // vorübergehende Messzeile, um die Selfie-Automatik einzustellen
+  const mz=document.createElement('div');mz.id='pcInfo';mz.style.cssText='position:absolute;left:10px;bottom:170px;z-index:3;font:13px ui-monospace,monospace;color:#fff;background:#000a;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre';d.append(mz);
+  const mt=setInterval(()=>{if(!d.isConnected){clearInterval(mt);return}upright();mz.style.display=face==='user'?'block':'none';mz.textContent='Bild '+v.videoWidth+'×'+v.videoHeight+'\nFenster '+innerWidth+'×'+innerHeight+'\nLage '+(window.orientation??'-')+' / '+((screen.orientation&&screen.orientation.type)||'-')+'\nGedreht '+(v.dataset.flip?'ja':'nein')},500);
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   async function snap(){upright();if(!v.videoWidth)return false;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;drawV(c.getContext('2d'),v,c.width,c.height);
     fl.style.transition='none';fl.style.opacity=1;setTimeout(()=>{fl.style.transition='opacity .2s';fl.style.opacity=0},400);try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
