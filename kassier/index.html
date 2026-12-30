@@ -169,6 +169,30 @@ a.bl{display:inline-block;background:#25d366;color:#04210f;font-weight:700;borde
 .scr::-webkit-scrollbar{display:none}
 .it{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:20px}
 select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px}
+/* ---------- 3D-Look ---------- */
+body::before{background:#24242b}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#24242b env(safe-area-inset-top),#0e0e11 60%)}
+#scThumbs{padding-top:12px}
+header img{background:linear-gradient(180deg,#fff,#dcdce2)!important;box-shadow:inset 0 2px 0 #fff,inset 0 -3px 5px #0003,0 4px 0 #85858f,0 12px 20px #000a}
+header h1{text-shadow:0 1px 0 #b9b9c2,0 2px 0 #8a8a94,0 3px 0 #5b5b64,0 7px 12px #000c}
+button{background:linear-gradient(180deg,#54262b,#32161a)!important;box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -2px 3px #0005,0 3px 0 #190a0c,0 7px 12px #0007;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(3px);box-shadow:inset 0 2px 5px #0008,0 0 0 #190a0c,0 2px 4px #0007}
+button.on,#scanner button.on{background:linear-gradient(180deg,#7a2329,#4a1519)!important}
+button.pri,button.big.pri{background:linear-gradient(180deg,#ff6a6e 0,#ec2f36 45%,#c81219 100%)!important;box-shadow:inset 0 2px 1px #ffffff66,inset 0 -3px 5px #7a000566,0 5px 0 #7d090e,0 12px 20px #000a!important;text-shadow:0 1px 2px #0006}
+button.pri:active,button.big.pri:active{transform:translateY(5px);box-shadow:inset 0 3px 8px #5c0005aa,0 0 0 #7d090e,0 3px 6px #000a!important}
+#tScan,#tScan.on{background:radial-gradient(90% 70% at 50% 0,#ff8a8c88,transparent 70%),linear-gradient(180deg,#fb474c 0,#e0242b 50%,#bd1017 100%)!important;box-shadow:inset 0 3px 2px #ffffff70,inset 0 -6px 10px #7a000577,0 10px 0 #7d090e,0 24px 34px #000c!important;margin-bottom:14px}
+#tScan:active{transform:translateY(8px);box-shadow:inset 0 5px 14px #5c0005aa,0 2px 0 #7d090e,0 8px 14px #000c!important}
+#tScan b,#tScan.on b{text-shadow:0 1px 0 #ffd2d3,0 2px 0 #a80f15,0 3px 0 #8d0b10,0 6px 8px #0007}
+#tScan::before{filter:drop-shadow(0 2px 0 #9b0d13) drop-shadow(0 5px 5px #0006)}
+.dk{background:linear-gradient(180deg,#4a2126,#28110f)!important;box-shadow:inset 0 1px 0 #ffffff3a,inset 0 -2px 4px #0006,0 5px 0 #150708,0 12px 18px #000b!important}
+.dk:active{transform:translateY(4px);box-shadow:inset 0 2px 6px #0009,0 1px 0 #150708,0 4px 8px #000b!important}
+#dock{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#scInst,#after,.sh{background:linear-gradient(180deg,#2b2b33,#17171b)!important;box-shadow:inset 0 1px 0 #ffffff26,0 5px 0 #09090b,0 16px 28px #000b!important}
+.grid{gap:10px}
+.grid img,.grid video{border-radius:12px;box-shadow:0 4px 0 #050507,0 10px 16px #000a}
+input:not([type=range]),select{box-shadow:inset 0 3px 6px #000a,inset 0 -1px 0 #ffffff1c}
+#numpad{background:linear-gradient(180deg,#26262d,#121215)!important}
+.delx{box-shadow:0 2px 4px #0008}
 </style>
 <div id="editor">
   <div class="bar"><button id="eBack">Abbrechen</button><span class="sp"></span><button id="eMode">Modus</button><button id="eReset">Reset</button><select id="eAlb" aria-label="Album"></select><select id="eFmt" aria-label="Format"><option value="jpg">JPG</option><option value="pdf">PDF</option></select><button class="pri" id="eSave">Sichern</button></div>
@@ -181,7 +205,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#8e8e98;z-index:5;pointer-events:none" id="verLbl">Kassier v48</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#8e8e98;z-index:5;pointer-events:none" id="verLbl">Kassier v49</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
