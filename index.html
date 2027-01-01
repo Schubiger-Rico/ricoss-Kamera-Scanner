@@ -57,6 +57,19 @@ h1{font-size:20px;margin:0 0 10px}
   <button class="big" id="btnPick">Aus Fotos wählen (mehrere)</button>
 </div>
 <div class="tiles"><button class="tile" id="tScan"><b>Scanner</b></button></div>
+<style id="radtest">
+#radWrap{display:none;flex-direction:column;align-items:center;padding:6px 14px 0}
+body.radan #radWrap{display:flex}
+body.radan .tiles,body.radan #btnShoot{display:none!important}
+#radRing{position:relative;width:min(340px,92vw);aspect-ratio:1;border-radius:50%;border:2px solid #7ab56755;background:#7ab5670d;touch-action:none;user-select:none;-webkit-user-select:none}
+.radI{position:absolute;width:34%;height:34%;margin:-17% 0 0 -17%;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-size:16px;font-weight:800;line-height:1.2;color:var(--ac);background:#14180f;border:2px solid var(--ac);box-shadow:0 4px 0 #2f5226,0 7px 10px #0008;-webkit-user-select:none;user-select:none}
+.radI.on{background:linear-gradient(180deg,#93c97f,#5f9a4c);color:#04210a}
+.radI.foto.on{border:4px solid #ff3b42}
+#radPfeil{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;color:#7ab56788;pointer-events:none}
+#radUm{display:block;margin:10px auto 0;padding:10px 18px;font-size:15px}
+</style>
+<div id="radWrap"><div id="radRing"><div id="radPfeil">↻</div><div class="radI foto"></div><div class="radI"></div><div class="radI"></div></div></div>
+<button id="radUm" type="button"></button>
 <input type="file" id="inShoot" accept="image/*" capture="environment" hidden>
 <input type="file" id="inPick" accept="image/*,video/*" multiple hidden>
 <input type="file" id="inScanAdd" accept="image/*" capture="environment" multiple hidden>
@@ -158,7 +171,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><div style="padding:10px 14px 0"><button class="big pri" id="vAuto" style="display:block;width:100%">✨ Automatisch verbessern</button></div><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v25 · Einfaches Menü</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v26 · Drehrad zum Testen</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -1365,6 +1378,25 @@ input[type=range]{accent-color:var(--ac);filter:drop-shadow(0 3px 3px rgba(0,0,0
 .tiles{padding:6px 14px}
 #btnShoot{min-height:132px;font-size:24px}
 </style>
+<script>
+/* Testvariante: rundes Drehrad. Mit dem Finger im Kreis drehen, Antippen startet. */
+{const ring=$('radRing'),it=[...ring.querySelectorAll('.radI')],um=$('radUm');
+ let w=0,start=null,last=0,weg=0;
+ const name=()=>[type==='video'?'Video aufnehmen':type==='hdr'?'HDR':type==='pano'?'Panorama':'Foto aufnehmen','Scanner','Fotos anschauen'];
+ const tun=[()=>$(type==='video'?'btnVid':type==='hdr'?'btnHdr':'btnShoot').click(),()=>$('tScan').click(),()=>$('tShow').click()];
+ const oben=()=>((Math.round(-w/120)%3)+3)%3;
+ function paint(){const n=name(),o=oben();it.forEach((e,i)=>{const a=(w+i*120-90)*Math.PI/180;e.style.left=(50+32*Math.cos(a))+'%';e.style.top=(50+32*Math.sin(a))+'%';e.textContent=n[i];e.classList.toggle('on',i===o)})}
+ const winkel=e=>{const r=ring.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ ring.addEventListener('pointerdown',e=>{start=last=winkel(e);weg=0});
+ addEventListener('pointermove',e=>{if(start===null)return;const a=winkel(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;w+=d;weg+=Math.abs(d);paint()});
+ const ende=()=>{if(start===null)return;start=null;if(weg>8){w=Math.round(w/120)*120;it.forEach(e=>e.style.transition='left .15s,top .15s');paint();setTimeout(()=>it.forEach(e=>e.style.transition=''),160)}};
+ addEventListener('pointerup',ende);addEventListener('pointercancel',ende);
+ it.forEach((e,i)=>e.addEventListener('click',()=>{if(weg>8)return;w=-i*120;paint();tun[i]()}));
+ const ansicht=()=>{const an=ls('fc-home','liste')==='rad';document.body.classList.toggle('radan',an);um.textContent=an?'Zurück zu den Knöpfen':'◎ Drehrad testen';paint()};
+ um.onclick=()=>{sv('fc-home',ls('fc-home','liste')==='rad'?'liste':'rad');ansicht()};
+ new MutationObserver(paint).observe($('dkTyp').querySelector('b'),{childList:true,characterData:true,subtree:true});
+ ansicht();}
+</script>
 <style id="oben">/* Leisten unter Uhr und Akku */
 #viewer .bar,#editor .bar,#scanner .bar{padding-top:calc(env(safe-area-inset-top) + 8px)}
 #viewer,#editor,#scanner{padding-bottom:env(safe-area-inset-bottom)}
