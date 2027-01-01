@@ -64,14 +64,12 @@ body.radan .tiles,body.radan #btnShoot,body.radan #dock{display:none!important}
 .radRing{display:block;margin:0 auto;width:min(360px,94vw,52vh);aspect-ratio:200/208;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 10px #000a)}
 .radI{cursor:pointer}
 .radI path{fill:var(--g1);stroke:var(--ac);stroke-width:1.5}
-.radI text{paint-order:stroke;stroke:#000c;stroke-width:2.5px;fill:var(--ac);font-size:12.5px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.radI text{paint-order:stroke;stroke:#000;stroke-width:3px;fill:#e6fadc;font-size:12.5px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
 .radI.on path{fill:var(--g2)}
 .radI.on text{fill:#04210a;stroke:#d6f2cb99}
 .radI.foto.on path{stroke:#39ff14;stroke-width:5}
-#radUm{display:block;margin:10px auto 0;padding:10px 18px;font-size:15px}
 </style>
 <div id="radWrap"></div>
-<button id="radUm" type="button"></button>
 <input type="file" id="inShoot" accept="image/*" capture="environment" hidden>
 <input type="file" id="inPick" accept="image/*,video/*" multiple hidden>
 <input type="file" id="inScanAdd" accept="image/*" capture="environment" multiple hidden>
@@ -173,7 +171,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><div style="padding:10px 14px 0"><button class="big pri" id="vAuto" style="display:block;width:100%">✨ Automatisch verbessern</button></div><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v31 · Drehrad als Kugel</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v32 · Kugel als Start</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -524,7 +522,7 @@ function makeDial(namen,o){const NS='http://www.w3.org/2000/svg',el=(t,a)=>{cons
  verlauf('linearGradient','a',{x1:0,y1:0,x2:0,y2:200},[[0,'#55693f'],[1,'#2c3b20']]);
  verlauf('linearGradient','b',{x1:0,y1:0,x2:0,y2:200},[[0,'#a5d792'],[1,'#69a055']]);
  // Kugel: Glanzpunkt oben links, zum Rand hin dunkel
- verlauf('radialGradient','k',{cx:100,cy:100,r:96.5,fx:68,fy:52},[[0,'#ffffffb0'],[.14,'#ffffff45'],[.45,'#ffffff00'],[.76,'#00000012'],[.92,'#00000066'],[1,'#000000c0']]);
+ verlauf('radialGradient','k',{cx:100,cy:100,r:96.5,fx:68,fy:52},[[0,'#ffffffb0'],[.14,'#ffffff45'],[.45,'#ffffff00'],[.8,'#0000000a'],[.93,'#00000055'],[1,'#000000c0']]);
  verlauf('radialGradient','d',{cx:92,cy:90,r:38},[[0,'#6a7562'],[.6,'#1c2118'],[1,'#050604']]);
  svg.style.setProperty('--g1','url(#'+id+'a)');svg.style.setProperty('--g2','url(#'+id+'b)');
  svg.append(defs,el('ellipse',{cx:100,cy:200,rx:66,ry:7,fill:'#000b'}),g,
@@ -1103,7 +1101,7 @@ async function photoCam(){
   const bT=mk('pcTm',()=>{tm=TM[(TM.indexOf(tm)+1)%TM.length];sv('fc-ptimer',String(tm));lab()});
   const bS=mk('pcSr',()=>{sr=SR[(SR.indexOf(sr)+1)%SR.length];sv('fc-pser',String(sr));lab()});
   const bI=mk('pcIv',()=>{iv=IV[(IV.indexOf(iv)+1)%IV.length];sv('fc-piv',String(iv));lab()});
-  const lab=()=>{bT.innerHTML='Timer<br>'+(tm?tm+' s':'Aus');bS.innerHTML='Serie<br>'+(sr===1?'Einzeln':sr+' Fotos');bI.innerHTML='Abstand<br>'+iv+' s';bI.style.opacity=sr===1?.4:1};
+  const lab=()=>{bT.innerHTML='Timer<br>'+(tm?tm+' s':'Aus');bS.innerHTML='Serie<br>'+(sr===1?'Einzeln':sr+' Fotos');bI.innerHTML='Abstand<br>'+iv+' s';bI.style.display=sr===1?'none':''};
   top.append(bT,bS,bI);
   const cd=document.createElement('div');cd.style.cssText='position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:150px;font-weight:800;color:#fff;text-shadow:0 0 30px #000;z-index:3;pointer-events:none';
   const fl=document.createElement('div');fl.style.cssText='position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4';
@@ -1433,14 +1431,13 @@ input[type=range]{accent-color:var(--ac);filter:drop-shadow(0 3px 3px rgba(0,0,0
 </style>
 <script>
 /* Testvariante: alle Knoepfe der Startseite auf dem Drehrad */
-{const um=$('radUm');
+{
  const teile=()=>{const t=(TYPES.find(x=>x[0]===type)||TYPES[1])[1];const l=[
    [type==='video'?'Video aufnehmen':type==='hdr'?'HDR':type==='pano'?'Panorama':'Foto aufnehmen',()=>$(type==='video'?'btnVid':type==='hdr'?'btnHdr':'btnShoot').click()],
    ['Scanner',()=>$('tScan').click()],['Fotos anschauen',()=>$('tShow').click()],['Album\n'+album,()=>pickAlbum()],['Typ\n'+t,()=>pickType()]];
    if(type==='scan')l.push(['Info an\n'+(curContact()?curContact().n:'Aus'),()=>pickContact()]);return l};
  const rad=makeDial(()=>teile().map(x=>x[0]),{rot:0,tap:i=>teile()[i][1]()});$('radWrap').appendChild(rad.svg);
- const ansicht=()=>{const an=ls('fc-home','liste')==='rad';document.body.classList.toggle('radan',an);um.textContent=an?'Zurück zu den Knöpfen':'◎ Drehrad testen';rad.paint()};
- um.onclick=()=>{sv('fc-home',ls('fc-home','liste')==='rad'?'liste':'rad');ansicht()};
+ const ansicht=()=>{document.body.classList.add('radan');rad.paint()};
  new MutationObserver(rad.paint).observe($('dock'),{childList:true,characterData:true,subtree:true,attributes:true});
  ansicht();}
 </script>
