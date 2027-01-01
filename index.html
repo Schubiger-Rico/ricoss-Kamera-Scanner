@@ -173,7 +173,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><div style="padding:10px 14px 0"><button class="big pri" id="vAuto" style="display:block;width:100%">✨ Automatisch verbessern</button></div><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v29 · Zoom und Drehrad</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v30 · Zoom O/D und Drehrad</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -1111,8 +1111,8 @@ async function photoCam(){
     try{const tr=stream.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};if(cp.focusMode&&cp.focusMode.includes('continuous'))await tr.applyConstraints({advanced:[{focusMode:'continuous'}]})}catch(e){}}
   // Zoom mit zwei Fingern: Anzeige unten, Antippen der Anzeige = zurück auf 1×
   let zf=1,zHw=null,zAb=0,zZ=1,zT=0;v.dataset.zoom=1;v.style.touchAction='none';
-  const za=document.createElement('button');za.id='pcZoom';za.type='button';za.style.cssText='position:absolute;left:0;right:0;margin:0 auto;width:96px;bottom:calc(env(safe-area-inset-bottom) + 160px);z-index:3;padding:10px 16px;font-size:18px;font-weight:800;border-radius:999px;background:#000a;color:#fff;border:2px solid var(--ac)';d.append(za);
-  function zoom(z){const tr=stream&&stream.getVideoTracks()[0];zf=Math.min(zHw?Math.min(zHw.max,8):5,Math.max(1,z));za.textContent=zf.toFixed(1)+'×';
+  const za=document.createElement('button');za.id='pcZoom';za.type='button';za.style.cssText='position:absolute;left:0;right:0;margin:0 auto;width:112px;bottom:calc(env(safe-area-inset-bottom) + 160px);z-index:3;padding:10px 16px;font-size:18px;font-weight:800;border-radius:999px;background:#000a;color:#fff;border:2px solid var(--ac)';d.append(za);
+  function zoom(z){const tr=stream&&stream.getVideoTracks()[0];zf=Math.min(zHw?Math.min(zHw.max,8):5,Math.max(1,z));const multi=zHw&&/dual|triple|dreifach|doppel/i.test(tr?tr.label:''),art=multi?'':(zf<1.05?' O':' D');za.textContent=zf.toFixed(1)+'×'+art;
     const dig=zHw?1:zf;v.dataset.zoom=dig;v.style.transform=dig>1?'scale('+dig+')':'';v.style.clipPath=dig>1?'inset('+(50-50/dig)+'%)':'';
     const o=d.querySelector('#xOv');if(o){o.style.transform=v.style.transform;o.style.clipPath=v.style.clipPath}
     if(zHw&&tr)tr.applyConstraints({advanced:[{zoom:zf}]}).catch(()=>{})}
