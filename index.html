@@ -521,10 +521,10 @@ function makeDial(namen,o){const NS='http://www.w3.org/2000/svg',el=(t,a)=>{cons
  // 3D-Optik: Licht von oben, dicker Rand unten, gewölbte Nabe
  const id='r3'+(makeDial.nr=(makeDial.nr||0)+1),defs=el('defs',{});
  const verlauf=(art,name,a,farben)=>{const v=el(art,{id:id+name,gradientUnits:'userSpaceOnUse',...a});farben.forEach(([o,c])=>v.appendChild(el('stop',{offset:o,'stop-color':c})));defs.appendChild(v)};
- verlauf('linearGradient','a',{x1:0,y1:0,x2:0,y2:200},[[0,'#3c4a31'],[1,'#222c1b']]);
+ verlauf('linearGradient','a',{x1:0,y1:0,x2:0,y2:200},[[0,'#55693f'],[1,'#2c3b20']]);
  verlauf('linearGradient','b',{x1:0,y1:0,x2:0,y2:200},[[0,'#a5d792'],[1,'#69a055']]);
  // Kugel: Glanzpunkt oben links, zum Rand hin dunkel
- verlauf('radialGradient','k',{cx:100,cy:100,r:96.5,fx:68,fy:52},[[0,'#ffffffb0'],[.14,'#ffffff45'],[.42,'#ffffff00'],[.7,'#00000030'],[.88,'#00000090'],[1,'#000000e6']]);
+ verlauf('radialGradient','k',{cx:100,cy:100,r:96.5,fx:68,fy:52},[[0,'#ffffffb0'],[.14,'#ffffff45'],[.45,'#ffffff00'],[.76,'#00000012'],[.92,'#00000066'],[1,'#000000c0']]);
  verlauf('radialGradient','d',{cx:92,cy:90,r:38},[[0,'#6a7562'],[.6,'#1c2118'],[1,'#050604']]);
  svg.style.setProperty('--g1','url(#'+id+'a)');svg.style.setProperty('--g2','url(#'+id+'b)');
  svg.append(defs,el('ellipse',{cx:100,cy:200,rx:66,ry:7,fill:'#000b'}),g,
