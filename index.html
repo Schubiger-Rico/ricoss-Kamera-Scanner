@@ -61,12 +61,12 @@ h1{font-size:20px;margin:0 0 10px}
 #radWrap{display:none;flex-direction:column;align-items:center;padding:6px 14px 0}
 body.radan #radWrap{display:flex}
 body.radan .tiles,body.radan #btnShoot,body.radan #dock{display:none!important}
-.radRing{display:block;margin:0 auto;width:min(360px,94vw,52vh);aspect-ratio:1;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 10px #000a)}
+.radRing{display:block;margin:0 auto;width:min(360px,94vw,52vh);aspect-ratio:200/208;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 10px #000a)}
 .radI{cursor:pointer}
-.radI path{fill:#14180f;stroke:var(--ac);stroke-width:1.5}
-.radI text{fill:var(--ac);font-size:12.5px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
-.radI.on path{fill:#79ad66}
-.radI.on text{fill:#04210a}
+.radI path{fill:var(--g1);stroke:var(--ac);stroke-width:1.5}
+.radI text{paint-order:stroke;stroke:#000c;stroke-width:2.5px;fill:var(--ac);font-size:12.5px;font-weight:800;text-anchor:middle;dominant-baseline:middle}
+.radI.on path{fill:var(--g2)}
+.radI.on text{fill:#04210a;stroke:#d6f2cb99}
 .radI.foto.on path{stroke:#ff3b42;stroke-width:4}
 #radUm{display:block;margin:10px auto 0;padding:10px 18px;font-size:15px}
 </style>
@@ -173,7 +173,7 @@ select{font:inherit;background:var(--panel);color:var(--tx);border:1px solid var
   <img id="vImg" alt="Foto"><div style="padding:10px 14px 0"><button class="big pri" id="vAuto" style="display:block;width:100%">✨ Automatisch verbessern</button></div><video id="vVid" controls playsinline hidden></video>
   <div class="note" style="padding:10px 14px"><div id="vName" style="color:var(--tx);font-weight:600;margin-bottom:4px"></div><a id="vPdf" href="#" target="_blank" style="color:var(--ac)" hidden>PDF öffnen</a> Bild gedrückt halten, dann «Zu Fotos hinzufügen».</div>
 </div>
-<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v30 · Zoom O/D und Drehrad</div>
+<div style="position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 2px);font-size:10px;color:#7ab56799;z-index:5;pointer-events:none" id="verLbl">v31 · Drehrad in 3D</div>
 <nav id="dock">
   <button class="dk" id="dkAlb"><small>ALBUM</small><b></b></button>
   <button class="dk" id="dkTyp"><small>TYP</small><b></b></button>
@@ -517,7 +517,17 @@ function makeWheels(ro,wr,src,onChange,onEnd,keys){
   refresh();return refresh}
 /* Rundes Drehrad mit Kreissektoren: im Kreis drehen, Antippen waehlt */
 function makeDial(namen,o){const NS='http://www.w3.org/2000/svg',el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
- const svg=el('svg',{viewBox:'0 0 200 200',class:'radRing'}),g=el('g',{});svg.appendChild(g);
+ const svg=el('svg',{viewBox:'0 0 200 208',class:'radRing'}),g=el('g',{});
+ // 3D-Optik: Licht von oben, dicker Rand unten, gewölbte Nabe
+ const id='r3'+(makeDial.nr=(makeDial.nr||0)+1),defs=el('defs',{});
+ const verlauf=(art,name,a,farben)=>{const v=el(art,{id:id+name,gradientUnits:'userSpaceOnUse',...a});farben.forEach(([o,c])=>v.appendChild(el('stop',{offset:o,'stop-color':c})));defs.appendChild(v)};
+ verlauf('linearGradient','a',{x1:0,y1:0,x2:0,y2:200},[[0,'#4a5244'],[.5,'#1b2016'],[1,'#080a06']]);
+ verlauf('linearGradient','b',{x1:0,y1:0,x2:0,y2:200},[[0,'#c4eab2'],[.5,'#79ad66'],[1,'#456f37']]);
+ verlauf('linearGradient','c',{x1:0,y1:96,x2:0,y2:204},[[0,'#4d7b3e'],[1,'#162612']]);
+ verlauf('radialGradient','d',{cx:92,cy:90,r:38},[[0,'#6a7562'],[.6,'#1c2118'],[1,'#050604']]);
+ svg.style.setProperty('--g1','url(#'+id+'a)');svg.style.setProperty('--g2','url(#'+id+'b)');
+ svg.append(defs,el('circle',{cx:100,cy:106,r:97,fill:'url(#'+id+'c)'}),g,
+   el('circle',{cx:100,cy:100,r:96.5,fill:'none',stroke:'#ffffff40','stroke-width':1.2,'pointer-events':'none'}));
  let n=namen().length,step=360/n,w=-(o.start||0)*step,start=null,last=0,weg=0,vor=-1,it=[];
  const pt=(d,r)=>{const a=(d-90)*Math.PI/180;return [(100+r*Math.cos(a)).toFixed(2),(100+r*Math.sin(a)).toFixed(2)]};
  const oben=()=>((Math.round(-w/step)%n)+n)%n;
@@ -527,13 +537,13 @@ function makeDial(namen,o){const NS='http://www.w3.org/2000/svg',el=(t,a)=>{cons
    const z=nm[i].split('\n').flatMap(x=>x.length>12?x.split(' '):[x]);tx.textContent='';tx.style.fontSize=(n>4?10.5:12.5)+'px';
    z.forEach((wo,k)=>{const s=el('tspan',{x:t[0],y:+t[1]+(k-(z.length-1)/2)*13});s.textContent=wo.length>12?wo.slice(0,11)+'…':wo;tx.appendChild(s)})});
    if(o.dreh&&vor!==ob){vor=ob;o.dreh(ob)}}
- const winkel=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI};
+ const winkel=e=>{const r=svg.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.width/2,e.clientX-r.left-r.width/2)*180/Math.PI};
  svg.addEventListener('pointerdown',e=>{start=last=winkel(e);weg=0});
  const zieh=e=>{if(!svg.isConnected){ab();return}if(start===null)return;const a=winkel(e);let d=a-last;if(d>180)d-=360;if(d<-180)d+=360;last=a;w+=d;weg+=Math.abs(d);paint()};
  const ende=()=>{if(start===null)return;start=null;if(weg>8){w=Math.round(w/step)*step;paint()}};
  const ab=()=>{removeEventListener('pointermove',zieh);removeEventListener('pointerup',ende);removeEventListener('pointercancel',ende)};
  addEventListener('pointermove',zieh);addEventListener('pointerup',ende);addEventListener('pointercancel',ende);
- const c=el('circle',{cx:100,cy:100,r:26,fill:'#0b0b0b',stroke:'#7ab567','stroke-width':1.5,'pointer-events':'none'}),p=el('text',{x:100,y:101,fill:'#7ab567','font-size':28,'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none'});p.textContent='↻';svg.append(c,p);
+ const sch=el('circle',{cx:100,cy:104,r:27,fill:'#000a','pointer-events':'none'}),c=el('circle',{cx:100,cy:100,r:26,fill:'url(#'+id+'d)',stroke:'#7ab567','stroke-width':1.5,'pointer-events':'none'}),p=el('text',{x:100,y:101,fill:'#7ab567','font-size':28,'text-anchor':'middle','dominant-baseline':'middle','pointer-events':'none'});p.textContent='↻';svg.append(sch,c,p);
  bauen();paint();return {svg,paint}}
 function pickWheel(title,items,cur){return new Promise(res=>{
   const sh=$('sheet'),box=$('shBox');
